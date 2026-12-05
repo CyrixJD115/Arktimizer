@@ -63,4 +63,12 @@ arktimizer gui --page editor --category atmosphere   # open on a page
 | `fo/src/gui/` | iced app: `mod.rs` (state and update), `style.rs`, `widgets.rs`, `chart.rs`, `pages/` |
 | `fo/src/cli.rs` | Command line |
 
+Install for your user with a menu entry and icon:
+
+```sh
+install -Dm755 app/target/release/arktimizer ~/.local/bin/arktimizer
+install -Dm644 assets/arktimizer-icon-256.png ~/.local/share/icons/hicolor/256x256/apps/arktimizer.png
+install -Dm644 app/packaging/arktimizer.desktop ~/.local/share/applications/arktimizer.desktop
+```
+
 `cargo test` runs 41 tests. Those that need a local ASA install check every catalog cvar, menu key and launch argument against `ArkAscended.exe`.

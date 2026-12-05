@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Arktimizer
+GenericName=Graphics tuner for ARK: Survival Ascended
+Comment=Presets, fine-tuning, benchmarks, Auto-Tune and frame generation for ARK: Survival Ascended (unofficial)
+Exec=arktimizer
+Icon=arktimizer
+Terminal=false
+Categories=Game;Utility;
+Keywords=ARK;ASA;graphics;fps;benchmark;frame generation;

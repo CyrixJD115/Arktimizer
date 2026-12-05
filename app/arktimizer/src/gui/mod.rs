@@ -362,7 +362,11 @@ pub fn run(opts: Options) -> iced::Result {
         })
         .theme(|_: &App| style::theme())
         .subscription(move |app: &App| app.subscription(fast))
-        .window_size((1380.0, 880.0))
+        .window(iced::window::Settings {
+            size: iced::Size::new(1380.0, 880.0),
+            icon: iced::window::icon::from_file_data(include_bytes!("../../../../assets/arktimizer-icon-256.png"), None).ok(),
+            ..Default::default()
+        })
         .centered()
         .antialiasing(true)
         .run()

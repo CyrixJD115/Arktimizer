@@ -13,6 +13,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   wrapper is now `arktimizer-launch`; the Launch page points out old paths in Steam's options.
 - **License: GPL-3.0** (the license the repository was created with), replacing the proposed MIT.
 - The app and README say "unofficial fan tool, not affiliated with Studio Wildcard".
+- **Logo and banner** (`assets/`, generated with Codex's image tool): a raptor claw wrapped around a frame-rate gauge. The app
+  window uses the icon; `app/packaging/arktimizer.desktop` adds a menu entry (install steps in app/README.md).
 
 ## Unreleased: MangoHud shows generated frames, first Windows groundwork (2026-12-05)
 

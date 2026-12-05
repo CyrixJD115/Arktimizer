@@ -1,0 +1,489 @@
+# Arktimizer fine-tuner: quality dimensions that sit on top of the presets.
+#
+# Each [[dim]] is one area of the picture (shadows, fog, …) with ordered levels, cheapest first. Every level of a dimension sets the
+# same keys, so choosing a level fully decides that area; "-" means "leave at the game's default" (Arktimizer removes its value).
+# A preset names the level it is built around in each dimension ([dim.base], by preset id). Picking a sub-level shifts every
+# dimension by one step from there; dimensions can also be set one by one. Shift 0 is always exactly the preset.
+#
+# cost: rough extra frame time compared with the cheapest level, as a fraction of a Potato frame. Used only to estimate fps until
+# the player has captured the result; ratios between levels follow UE5's usual cost ordering and the owner's 2026-12-05
+# captures (Lumen GI and virtual shadow maps dominate on 4 GB cards; clouds, fog and god rays are comparatively cheap).
+# value: how much the step improves the picture, 1-5. Auto-Tune raises the best value-per-cost dimensions first.
+#
+# Keys are checked against the catalog (and therefore against the game binary) by the tests.
+
+[[dim]]
+id = "lighting"
+name = "Lighting (GI and AO)"
+desc = "Global illumination and ambient occlusion. Off and Low keep Lumen off; Medium and above let the game's own GI level turn Lumen on, which is the single biggest cost in ASA."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 1, medium = 2, high = 3, epic = 4, ultraplus = 4, cinematic = 4 }
+[[dim.level]]
+name = "Off"
+cost = 0.0
+value = 0
+set = { "sg.GlobalIlluminationQuality" = "0", "r.DynamicGlobalIlluminationMethod" = "0", "r.Lumen.DiffuseIndirect.Allow" = "0", bUseSSAO = "False", "r.AmbientOcclusionLevels" = "0", bUseDFAO = "False" }
+[[dim.level]]
+name = "Low (SSAO, no Lumen)"
+cost = 0.05
+value = 2
+set = { "sg.GlobalIlluminationQuality" = "0", "r.DynamicGlobalIlluminationMethod" = "0", "r.Lumen.DiffuseIndirect.Allow" = "0", bUseSSAO = "True", "r.AmbientOcclusionLevels" = "-", bUseDFAO = "False" }
+[[dim.level]]
+name = "Medium (Lumen)"
+cost = 0.9
+value = 4
+set = { "sg.GlobalIlluminationQuality" = "1", "r.DynamicGlobalIlluminationMethod" = "-", "r.Lumen.DiffuseIndirect.Allow" = "-", bUseSSAO = "True", "r.AmbientOcclusionLevels" = "-", bUseDFAO = "False" }
+[[dim.level]]
+name = "High"
+cost = 1.3
+value = 3
+set = { "sg.GlobalIlluminationQuality" = "2", "r.DynamicGlobalIlluminationMethod" = "-", "r.Lumen.DiffuseIndirect.Allow" = "-", bUseSSAO = "True", "r.AmbientOcclusionLevels" = "-", bUseDFAO = "False" }
+[[dim.level]]
+name = "Epic"
+cost = 1.8
+value = 2
+set = { "sg.GlobalIlluminationQuality" = "3", "r.DynamicGlobalIlluminationMethod" = "-", "r.Lumen.DiffuseIndirect.Allow" = "-", bUseSSAO = "True", "r.AmbientOcclusionLevels" = "-", bUseDFAO = "True" }
+
+[[dim]]
+id = "shadows"
+name = "Shadows"
+desc = "Sun and light shadows. Off removes dynamic shadows entirely; the higher levels use sharper virtual shadow maps with more soft-shadow rays."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 1, medium = 2, high = 3, epic = 4, ultraplus = 4, cinematic = 4 }
+[[dim.level]]
+name = "Off"
+cost = 0.0
+value = 0
+set = { "sg.ShadowQuality" = "0", "r.ShadowQuality" = "0", "r.Shadow.Virtual.ResolutionLodBiasDirectional" = "-", "r.Shadow.Virtual.SMRT.RayCountDirectional" = "-", "grass.DisableDynamicShadows" = "1", bDistanceFieldShadowing = "False" }
+[[dim.level]]
+name = "Low"
+cost = 0.25
+value = 5
+set = { "sg.ShadowQuality" = "0", "r.ShadowQuality" = "-", "r.Shadow.Virtual.ResolutionLodBiasDirectional" = "1.5", "r.Shadow.Virtual.SMRT.RayCountDirectional" = "2", "grass.DisableDynamicShadows" = "1", bDistanceFieldShadowing = "False" }
+[[dim.level]]
+name = "Medium"
+cost = 0.45
+value = 3
+set = { "sg.ShadowQuality" = "1", "r.ShadowQuality" = "-", "r.Shadow.Virtual.ResolutionLodBiasDirectional" = "1", "r.Shadow.Virtual.SMRT.RayCountDirectional" = "4", "grass.DisableDynamicShadows" = "1", bDistanceFieldShadowing = "False" }
+[[dim.level]]
+name = "High"
+cost = 0.7
+value = 3
+set = { "sg.ShadowQuality" = "2", "r.ShadowQuality" = "-", "r.Shadow.Virtual.ResolutionLodBiasDirectional" = "-", "r.Shadow.Virtual.SMRT.RayCountDirectional" = "-", "grass.DisableDynamicShadows" = "0", bDistanceFieldShadowing = "False" }
+[[dim.level]]
+name = "Epic"
+cost = 0.95
+value = 2
+set = { "sg.ShadowQuality" = "3", "r.ShadowQuality" = "-", "r.Shadow.Virtual.ResolutionLodBiasDirectional" = "-", "r.Shadow.Virtual.SMRT.RayCountDirectional" = "-", "grass.DisableDynamicShadows" = "0", bDistanceFieldShadowing = "True" }
+
+[[dim]]
+id = "clouds"
+name = "Clouds"
+desc = "Volumetric clouds: how many samples each pixel marches through the cloud layer. Off leaves a flat sky."
+base = { potato = 0, potatoplus = 1, low = 2, lowplus = 2, medium = 3, high = 4, epic = 4, ultraplus = 4, cinematic = 5 }
+[[dim.level]]
+name = "Off"
+cost = 0.0
+value = 0
+set = { "r.VolumetricCloud" = "0", "r.VolumetricCloud.ViewRaySampleMaxCount" = "-", "r.VolumetricCloud.StepSizeOnZeroConservativeDensity" = "-", "r.VolumetricCloud.ShadowMap" = "-" }
+[[dim.level]]
+name = "Low (64 samples)"
+cost = 0.08
+value = 5
+set = { "r.VolumetricCloud" = "1", "r.VolumetricCloud.ViewRaySampleMaxCount" = "64", "r.VolumetricCloud.StepSizeOnZeroConservativeDensity" = "2", "r.VolumetricCloud.ShadowMap" = "0" }
+[[dim.level]]
+name = "Medium (128)"
+cost = 0.14
+value = 3
+set = { "r.VolumetricCloud" = "1", "r.VolumetricCloud.ViewRaySampleMaxCount" = "128", "r.VolumetricCloud.StepSizeOnZeroConservativeDensity" = "2", "r.VolumetricCloud.ShadowMap" = "0" }
+[[dim.level]]
+name = "High (232)"
+cost = 0.22
+value = 2
+set = { "r.VolumetricCloud" = "1", "r.VolumetricCloud.ViewRaySampleMaxCount" = "232", "r.VolumetricCloud.StepSizeOnZeroConservativeDensity" = "-", "r.VolumetricCloud.ShadowMap" = "-" }
+[[dim.level]]
+name = "Very high (384)"
+cost = 0.32
+value = 2
+set = { "r.VolumetricCloud" = "1", "r.VolumetricCloud.ViewRaySampleMaxCount" = "384", "r.VolumetricCloud.StepSizeOnZeroConservativeDensity" = "-", "r.VolumetricCloud.ShadowMap" = "-" }
+[[dim.level]]
+name = "Cinematic (1024)"
+cost = 0.7
+value = 1
+set = { "r.VolumetricCloud" = "1", "r.VolumetricCloud.ViewRaySampleMaxCount" = "1024", "r.VolumetricCloud.StepSizeOnZeroConservativeDensity" = "-", "r.VolumetricCloud.ShadowMap" = "-" }
+
+[[dim]]
+id = "fog"
+name = "Volumetric fog"
+desc = "Light-scattering fog and its froxel grid. Larger grid cells (Low) are cheaper but softer and can flicker at the edges of lights."
+base = { potato = 0, potatoplus = 1, low = 1, lowplus = 1, medium = 2, high = 3, epic = 3, ultraplus = 4, cinematic = 5 }
+[[dim.level]]
+name = "Off"
+cost = 0.0
+value = 0
+set = { "r.VolumetricFog" = "0", "r.VolumetricFog.GridPixelSize" = "-", "r.VolumetricFog.GridSizeZ" = "-" }
+[[dim.level]]
+name = "Low (16 px grid)"
+cost = 0.04
+value = 5
+set = { "r.VolumetricFog" = "1", "r.VolumetricFog.GridPixelSize" = "16", "r.VolumetricFog.GridSizeZ" = "64" }
+[[dim.level]]
+name = "Medium (12 px)"
+cost = 0.07
+value = 3
+set = { "r.VolumetricFog" = "1", "r.VolumetricFog.GridPixelSize" = "12", "r.VolumetricFog.GridSizeZ" = "96" }
+[[dim.level]]
+name = "High (game default)"
+cost = 0.11
+value = 2
+set = { "r.VolumetricFog" = "1", "r.VolumetricFog.GridPixelSize" = "-", "r.VolumetricFog.GridSizeZ" = "-" }
+[[dim.level]]
+name = "Ultra (6 px)"
+cost = 0.18
+value = 2
+set = { "r.VolumetricFog" = "1", "r.VolumetricFog.GridPixelSize" = "6", "r.VolumetricFog.GridSizeZ" = "-" }
+[[dim.level]]
+name = "Cinematic (4 px)"
+cost = 0.35
+value = 1
+set = { "r.VolumetricFog" = "1", "r.VolumetricFog.GridPixelSize" = "4", "r.VolumetricFog.GridSizeZ" = "192" }
+
+[[dim]]
+id = "godrays"
+name = "God rays and bloom"
+desc = "Light shafts through trees and clouds, and the glow around bright lights. Cheap for how much atmosphere they add."
+base = { potato = 0, potatoplus = 1, low = 2, lowplus = 1, medium = 2, high = 2, epic = 2, ultraplus = 2, cinematic = 2 }
+[[dim.level]]
+name = "Off"
+cost = 0.0
+value = 0
+set = { bDisableLightShafts = "True", "r.LightShaftQuality" = "0", bDisableBloom = "True", "r.BloomQuality" = "0" }
+[[dim.level]]
+name = "On (light bloom)"
+cost = 0.03
+value = 5
+set = { bDisableLightShafts = "False", "r.LightShaftQuality" = "-", bDisableBloom = "False", "r.BloomQuality" = "2" }
+[[dim.level]]
+name = "Full"
+cost = 0.05
+value = 2
+set = { bDisableLightShafts = "False", "r.LightShaftQuality" = "-", bDisableBloom = "False", "r.BloomQuality" = "-" }
+
+[[dim]]
+id = "distance"
+name = "View distance and detail"
+desc = "How far objects, creatures and Nanite detail reach before simplifying. Costs CPU as well as GPU."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 1, medium = 2, high = 3, epic = 4, ultraplus = 5, cinematic = 6 }
+[[dim.level]]
+name = "Near"
+cost = 0.0
+value = 0
+set = { "sg.ViewDistanceQuality" = "0", "r.ViewDistanceScale" = "0.6", "r.SkeletalMeshLODBias" = "1", "r.Nanite.MaxPixelsPerEdge" = "4", "r.StaticMeshLODDistanceScale" = "-" }
+[[dim.level]]
+name = "Short"
+cost = 0.06
+value = 4
+set = { "sg.ViewDistanceQuality" = "0", "r.ViewDistanceScale" = "-", "r.SkeletalMeshLODBias" = "-", "r.Nanite.MaxPixelsPerEdge" = "2.5", "r.StaticMeshLODDistanceScale" = "-" }
+[[dim.level]]
+name = "Medium"
+cost = 0.14
+value = 3
+set = { "sg.ViewDistanceQuality" = "1", "r.ViewDistanceScale" = "-", "r.SkeletalMeshLODBias" = "-", "r.Nanite.MaxPixelsPerEdge" = "1.5", "r.StaticMeshLODDistanceScale" = "-" }
+[[dim.level]]
+name = "Far"
+cost = 0.24
+value = 3
+set = { "sg.ViewDistanceQuality" = "2", "r.ViewDistanceScale" = "-", "r.SkeletalMeshLODBias" = "-", "r.Nanite.MaxPixelsPerEdge" = "-", "r.StaticMeshLODDistanceScale" = "-" }
+[[dim.level]]
+name = "Epic"
+cost = 0.34
+value = 2
+set = { "sg.ViewDistanceQuality" = "3", "r.ViewDistanceScale" = "-", "r.SkeletalMeshLODBias" = "-", "r.Nanite.MaxPixelsPerEdge" = "-", "r.StaticMeshLODDistanceScale" = "-" }
+[[dim.level]]
+name = "Beyond the menu (1.5x)"
+cost = 0.5
+value = 2
+set = { "sg.ViewDistanceQuality" = "3", "r.ViewDistanceScale" = "1.5", "r.SkeletalMeshLODBias" = "-", "r.Nanite.MaxPixelsPerEdge" = "0.75", "r.StaticMeshLODDistanceScale" = "0.8" }
+[[dim.level]]
+name = "Cinematic (2.5x)"
+cost = 0.9
+value = 1
+set = { "sg.ViewDistanceQuality" = "3", "r.ViewDistanceScale" = "2.5", "r.SkeletalMeshLODBias" = "-", "r.Nanite.MaxPixelsPerEdge" = "0.5", "r.StaticMeshLODDistanceScale" = "0.5" }
+
+[[dim]]
+id = "foliage"
+name = "Grass and foliage"
+desc = "Grass density, the foliage triangle budget and grass reacting to creatures. Dense grass also hides creatures and players."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 1, medium = 2, high = 3, epic = 4, ultraplus = 5, cinematic = 5 }
+[[dim.level]]
+name = "Sparse"
+cost = 0.0
+value = 0
+set = { "sg.FoliageQuality" = "0", "grass.densityScale" = "0.4", "foliage.MaxTrianglesToRender" = "1000000", bEnableFluidInteraction = "False", "foliage.LODDistanceScale" = "-", "grass.CullDistanceScale" = "-" }
+[[dim.level]]
+name = "Low"
+cost = 0.05
+value = 4
+set = { "sg.FoliageQuality" = "0", "grass.densityScale" = "0.7", "foliage.MaxTrianglesToRender" = "3000000", bEnableFluidInteraction = "False", "foliage.LODDistanceScale" = "-", "grass.CullDistanceScale" = "-" }
+[[dim.level]]
+name = "Medium"
+cost = 0.12
+value = 3
+set = { "sg.FoliageQuality" = "1", "grass.densityScale" = "-", "foliage.MaxTrianglesToRender" = "10000000", bEnableFluidInteraction = "True", "foliage.LODDistanceScale" = "-", "grass.CullDistanceScale" = "-" }
+[[dim.level]]
+name = "High"
+cost = 0.2
+value = 2
+set = { "sg.FoliageQuality" = "2", "grass.densityScale" = "-", "foliage.MaxTrianglesToRender" = "20000000", bEnableFluidInteraction = "True", "foliage.LODDistanceScale" = "-", "grass.CullDistanceScale" = "-" }
+[[dim.level]]
+name = "Epic"
+cost = 0.3
+value = 2
+set = { "sg.FoliageQuality" = "3", "grass.densityScale" = "-", "foliage.MaxTrianglesToRender" = "-", bEnableFluidInteraction = "True", "foliage.LODDistanceScale" = "-", "grass.CullDistanceScale" = "-" }
+[[dim.level]]
+name = "Beyond the menu (1.5x reach)"
+cost = 0.42
+value = 1
+set = { "sg.FoliageQuality" = "3", "grass.densityScale" = "-", "foliage.MaxTrianglesToRender" = "-", bEnableFluidInteraction = "True", "foliage.LODDistanceScale" = "1.5", "grass.CullDistanceScale" = "1.5" }
+
+[[dim]]
+id = "water"
+name = "Water"
+desc = "Reflections and refraction on water surfaces."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 1, medium = 2, high = 2, epic = 2, ultraplus = 2, cinematic = 2 }
+[[dim.level]]
+name = "Low (half-res refraction)"
+cost = 0.0
+value = 0
+set = { "r.Water.SingleLayer.Reflection" = "2", "r.Water.SingleLayer.RefractionDownsampleFactor" = "2" }
+[[dim.level]]
+name = "Medium"
+cost = 0.02
+value = 2
+set = { "r.Water.SingleLayer.Reflection" = "2", "r.Water.SingleLayer.RefractionDownsampleFactor" = "-" }
+[[dim.level]]
+name = "Game default"
+cost = 0.05
+value = 2
+set = { "r.Water.SingleLayer.Reflection" = "-", "r.Water.SingleLayer.RefractionDownsampleFactor" = "-" }
+
+[[dim]]
+id = "reflections"
+name = "Reflections"
+desc = "Reflections on wet and shiny surfaces. Screen-space reflections are cheap; at High and Epic the game may switch to Lumen reflections."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 1, medium = 2, high = 3, epic = 4, ultraplus = 4, cinematic = 4 }
+[[dim.level]]
+name = "Off (captures only)"
+cost = 0.0
+value = 0
+set = { "sg.ReflectionQuality" = "0", "r.ReflectionMethod" = "2", "r.SSR.Quality" = "0" }
+[[dim.level]]
+name = "Low (SSR)"
+cost = 0.03
+value = 3
+set = { "sg.ReflectionQuality" = "0", "r.ReflectionMethod" = "2", "r.SSR.Quality" = "-" }
+[[dim.level]]
+name = "Medium (SSR)"
+cost = 0.06
+value = 2
+set = { "sg.ReflectionQuality" = "1", "r.ReflectionMethod" = "2", "r.SSR.Quality" = "-" }
+[[dim.level]]
+name = "High"
+cost = 0.3
+value = 2
+set = { "sg.ReflectionQuality" = "2", "r.ReflectionMethod" = "-", "r.SSR.Quality" = "-" }
+[[dim.level]]
+name = "Epic"
+cost = 0.45
+value = 1
+set = { "sg.ReflectionQuality" = "3", "r.ReflectionMethod" = "-", "r.SSR.Quality" = "-" }
+
+[[dim]]
+id = "effects"
+name = "Effects and particles"
+desc = "Particle density, particle lights, insects and footstep effects."
+base = { potato = 0, potatoplus = 0, low = 1, lowplus = 2, medium = 2, high = 3, epic = 4, ultraplus = 4, cinematic = 4 }
+[[dim.level]]
+name = "Minimal"
+cost = 0.0
+value = 0
+set = { "sg.EffectsQuality" = "0", bLowQualityVFX = "True", "r.EmitterSpawnRateScale" = "0.5", "r.ParticleLightQuality" = "0", bShowAmbientInsectsVFX = "False" }
+[[dim.level]]
+name = "Low"
+cost = 0.03
+value = 3
+set = { "sg.EffectsQuality" = "0", bLowQualityVFX = "True", "r.EmitterSpawnRateScale" = "-", "r.ParticleLightQuality" = "-", bShowAmbientInsectsVFX = "False" }
+[[dim.level]]
+name = "Medium"
+cost = 0.07
+value = 3
+set = { "sg.EffectsQuality" = "1", bLowQualityVFX = "False", "r.EmitterSpawnRateScale" = "-", "r.ParticleLightQuality" = "-", bShowAmbientInsectsVFX = "True" }
+[[dim.level]]
+name = "High"
+cost = 0.11
+value = 2
+set = { "sg.EffectsQuality" = "2", bLowQualityVFX = "False", "r.EmitterSpawnRateScale" = "-", "r.ParticleLightQuality" = "-", bShowAmbientInsectsVFX = "True" }
+[[dim.level]]
+name = "Epic"
+cost = 0.16
+value = 1
+set = { "sg.EffectsQuality" = "3", bLowQualityVFX = "False", "r.EmitterSpawnRateScale" = "-", "r.ParticleLightQuality" = "-", bShowAmbientInsectsVFX = "True" }
+
+[[dim]]
+id = "textures"
+name = "Textures"
+desc = "Texture resolution and filtering. Costs VRAM more than frame time; Arktimizer's VRAM cap still limits it on small cards."
+base = { potato = 0, potatoplus = 0, low = 0, lowplus = 1, medium = 1, high = 2, epic = 3, ultraplus = 3, cinematic = 3 }
+[[dim.level]]
+name = "Low"
+cost = 0.0
+value = 0
+set = { "sg.TextureQuality" = "0", "r.MaxAnisotropy" = "4" }
+[[dim.level]]
+name = "Medium"
+cost = 0.02
+value = 5
+set = { "sg.TextureQuality" = "1", "r.MaxAnisotropy" = "8" }
+[[dim.level]]
+name = "High"
+cost = 0.04
+value = 3
+set = { "sg.TextureQuality" = "2", "r.MaxAnisotropy" = "16" }
+[[dim.level]]
+name = "Epic"
+cost = 0.06
+value = 2
+set = { "sg.TextureQuality" = "3", "r.MaxAnisotropy" = "16" }
+
+[[dim]]
+id = "post"
+name = "Post-processing and anti-aliasing"
+desc = "Tonemapping, depth of field, anti-aliasing quality and similar full-screen passes."
+base = { potato = 0, potatoplus = 0, low = 0, lowplus = 1, medium = 1, high = 2, epic = 3, ultraplus = 3, cinematic = 3 }
+[[dim.level]]
+name = "Low"
+cost = 0.0
+value = 0
+set = { "sg.PostProcessQuality" = "0", "sg.AntiAliasingQuality" = "0" }
+[[dim.level]]
+name = "Medium"
+cost = 0.04
+value = 4
+set = { "sg.PostProcessQuality" = "1", "sg.AntiAliasingQuality" = "1" }
+[[dim.level]]
+name = "High"
+cost = 0.08
+value = 3
+set = { "sg.PostProcessQuality" = "2", "sg.AntiAliasingQuality" = "2" }
+[[dim.level]]
+name = "Epic"
+cost = 0.14
+value = 1
+set = { "sg.PostProcessQuality" = "3", "sg.AntiAliasingQuality" = "3" }
+
+[[dim]]
+id = "surfaces"
+name = "Materials and terrain"
+desc = "Shader and landscape detail: how surfaces, rock and ground are shaded."
+base = { potato = 0, potatoplus = 0, low = 0, lowplus = 0, medium = 1, high = 2, epic = 3, ultraplus = 3, cinematic = 3 }
+[[dim.level]]
+name = "Low"
+cost = 0.0
+value = 0
+set = { "sg.ShadingQuality" = "0", "sg.LandscapeQuality" = "0" }
+[[dim.level]]
+name = "Medium"
+cost = 0.05
+value = 3
+set = { "sg.ShadingQuality" = "1", "sg.LandscapeQuality" = "1" }
+[[dim.level]]
+name = "High"
+cost = 0.1
+value = 2
+set = { "sg.ShadingQuality" = "2", "sg.LandscapeQuality" = "2" }
+[[dim.level]]
+name = "Epic"
+cost = 0.15
+value = 1
+set = { "sg.ShadingQuality" = "3", "sg.LandscapeQuality" = "3" }
+
+# ------------------------------------------------------------------ extra tweaks
+# Single settings outside the presets and dimensions. Auto-Tune tries "nicer" tweaks while it has fps to spare (best value per cost
+# first) and "cheaper" tweaks when even the cheapest configuration misses the goal. Each is a catalog cvar checked in the binary.
+[[tweak]]
+key = "r.FidelityFX.FSR.Sharpness"
+value = "0.3"
+kind = "nicer"
+cost = 0.0
+gain = 3
+why = "FSR's contrast-adaptive sharpening; offsets the softness of low upscaler modes for almost no cost."
+
+[[tweak]]
+key = "r.Shadow.Virtual.SMRT.AdaptiveRayCount"
+value = "1"
+kind = "cheaper"
+cost = -0.03
+gain = 0
+why = "Lets soft shadows use fewer rays where one is enough."
+
+[[tweak]]
+key = "r.SSR.HalfResSceneColor"
+value = "1"
+kind = "cheaper"
+cost = -0.02
+gain = 0
+why = "Screen-space reflections sample a half-resolution image."
+
+[[tweak]]
+key = "r.VolumetricCloud.ShadowMap"
+value = "1"
+kind = "nicer"
+cost = 0.03
+gain = 3
+why = "Clouds cast shadows on the landscape (needs clouds on)."
+
+[[tweak]]
+key = "foliage.LODDistanceScale"
+value = "1.3"
+kind = "nicer"
+cost = 0.04
+gain = 3
+why = "Trees and bushes keep full detail further away, reducing visible pop-in."
+
+[[tweak]]
+key = "r.SkyAtmosphere.FastSkyLUT"
+value = "1"
+kind = "cheaper"
+cost = -0.01
+gain = 0
+why = "Uses a faster lookup for the sky colour."
+
+[[tweak]]
+key = "grass.DisableDynamicShadows"
+value = "0"
+kind = "nicer"
+cost = 0.06
+gain = 2
+why = "Grass casts shadows again (needs shadows on)."
+
+[[tweak]]
+key = "r.Streaming.Boost"
+value = "1.5"
+kind = "nicer"
+cost = 0.0
+gain = 2
+why = "Streams sharper texture mips sooner; uses some of the VRAM headroom."
+
+[[tweak]]
+key = "fx.NiagaraGlobalSystemCountScale"
+value = "0.5"
+kind = "cheaper"
+cost = -0.03
+gain = 0
+why = "Halves how many particle systems may run at once (busy fights and bases)."
+
+[[tweak]]
+key = "r.LightShaftDownSampleFactor"
+value = "4"
+kind = "cheaper"
+cost = -0.01
+gain = 0
+why = "Renders god rays at a lower resolution."

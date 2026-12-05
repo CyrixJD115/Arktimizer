@@ -1,0 +1,999 @@
+# Arktimizer settings catalog: GameUserSettings.ini keys (the in-game menu's own storage).
+#
+# Only these allowlisted graphics keys are ever read or written. GameUserSettings.ini also holds server names, passwords and
+# console history; Arktimizer never reads, prints or changes anything outside this list.
+# Key names were taken from ASA's own GameUserSettings.ini (build 26821536). sec = ini section (default /Script/ShooterGame.ShooterGameUserSettings).
+# Booleans are written as True/False, as the game does. Fields as in engine.toml.
+
+# ------------------------------------------------------------------ scalability groups (the menu's quality levels)
+[[s]]
+k = "sg.ViewDistanceQuality"
+sec = "ScalabilityGroups"
+c = "geometry"
+l = "View distance"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 2
+q = 3
+ev = "asa"
+desc = "Menu View Distance. Drives draw distance, LOD distances and some CPU cost. Level 4 (Cinematic) is beyond the menu; it may equal Epic if ASA does not define it."
+
+[[s]]
+k = "sg.AntiAliasingQuality"
+sec = "ScalabilityGroups"
+c = "display"
+l = "Anti-aliasing quality"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 1
+q = 2
+ev = "asa"
+desc = "Temporal anti-aliasing and TSR quality."
+
+[[s]]
+k = "sg.ShadowQuality"
+sec = "ScalabilityGroups"
+c = "shadows"
+l = "Shadows"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 3
+v = 2
+q = 3
+ev = "asa"
+desc = "Menu shadow quality: shadow resolution, distance, soft-shadow rays and the shadow page pool."
+
+[[s]]
+k = "sg.GlobalIlluminationQuality"
+sec = "ScalabilityGroups"
+c = "lighting"
+l = "Global illumination"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 3
+v = 2
+q = 3
+ev = "asa"
+desc = "Menu GI quality. In stock UE5, Low and Medium disable Lumen; ASA 5.8 says Lumen Lite is 'enabled with select PC graphics settings'. The biggest visual and performance step in the game."
+
+[[s]]
+k = "sg.ReflectionQuality"
+sec = "ScalabilityGroups"
+c = "reflections"
+l = "Reflections"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 2
+q = 2
+ev = "asa"
+desc = "Menu reflection quality (Lumen reflections at High and Epic, screen-space below)."
+
+[[s]]
+k = "sg.PostProcessQuality"
+sec = "ScalabilityGroups"
+c = "post"
+l = "Post processing"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 1
+q = 2
+ev = "asa"
+desc = "Bloom, depth of field, motion blur, light shafts and tonemapper quality."
+
+[[s]]
+k = "sg.TextureQuality"
+sec = "ScalabilityGroups"
+c = "textures"
+l = "Textures"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 0
+v = 3
+q = 3
+ev = "asa"
+desc = "Texture pool and texture resolution. The main VRAM setting: on 4 GB cards Medium is the safe ceiling, on 6 to 8 GB High."
+
+[[s]]
+k = "sg.EffectsQuality"
+sec = "ScalabilityGroups"
+c = "effects"
+l = "Effects"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 2
+q = 2
+ev = "asa"
+desc = "Particles, volumetric fog resolution, translucency lighting and similar effects."
+
+[[s]]
+k = "sg.FoliageQuality"
+sec = "ScalabilityGroups"
+c = "foliage"
+l = "Foliage"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 3
+q = 3
+ev = "asa"
+desc = "Foliage and grass density, distance and LOD. Very expensive in jungles and redwoods."
+
+[[s]]
+k = "sg.ShadingQuality"
+sec = "ScalabilityGroups"
+c = "geometry"
+l = "Shading"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 2
+q = 2
+ev = "asa"
+desc = "Material and shading complexity (subsurface scattering, detail normal maps)."
+
+[[s]]
+k = "sg.LandscapeQuality"
+sec = "ScalabilityGroups"
+c = "geometry"
+l = "Landscape"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 1
+q = 2
+ev = "asa"
+desc = "Terrain detail and landscape LOD."
+
+# ------------------------------------------------------------------ display
+[[s]]
+k = "ScreenPercentage"
+c = "display"
+l = "Resolution scale"
+t = "float"
+min = 0.25
+max = 1.0
+step = 0.05
+p = 3
+q = 3
+ev = "asa"
+desc = "Internal render resolution as a fraction of the screen (0.5 = half width and height = a quarter of the pixels). With DLSS or FSR active, the upscaler mode decides instead."
+
+[[s]]
+k = "bUseDynamicResolution"
+c = "display"
+l = "Dynamic resolution"
+t = "bool"
+p = 0
+q = 2
+ev = "asa"
+desc = "Lets the game lower render resolution under load."
+
+[[s]]
+k = "ResolutionSizeX"
+c = "display"
+l = "Window width"
+t = "int"
+min = 640.0
+max = 7680.0
+step = 1.0
+p = 3
+q = 3
+ev = "asa"
+desc = "Output resolution width."
+adv = true
+
+[[s]]
+k = "ResolutionSizeY"
+c = "display"
+l = "Window height"
+t = "int"
+min = 360.0
+max = 4320.0
+step = 1.0
+p = 3
+q = 3
+ev = "asa"
+desc = "Output resolution height."
+adv = true
+
+[[s]]
+k = "FullscreenMode"
+c = "display"
+l = "Window mode"
+t = "enum"
+o = [["0", "Fullscreen"], ["1", "Windowed fullscreen"], ["2", "Windowed"]]
+p = 0
+q = 0
+ev = "ue"
+desc = "Unreal window mode. Exclusive fullscreen can have slightly lower latency on Windows; under Proton/Wayland windowed fullscreen is usually the most reliable."
+
+[[s]]
+k = "bUseVSync"
+c = "framerate"
+l = "V-Sync (menu)"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "The menu's V-Sync toggle. Keep it off for benchmark runs."
+
+[[s]]
+k = "FrameRateLimit"
+c = "framerate"
+l = "Frame limit (menu)"
+t = "float"
+min = 0.0
+max = 360.0
+step = 1.0
+p = 0
+q = 0
+ev = "asa"
+desc = "The menu's frame-rate limit; 0 = unlimited."
+
+[[s]]
+k = "bEnableHDROutput"
+c = "display"
+l = "HDR output"
+t = "bool"
+p = 0
+q = 2
+ev = "asa"
+desc = "HDR output. Needs an HDR display, and on Linux PROTON_ENABLE_WAYLAND=1 plus an HDR-capable compositor."
+adv = true
+
+[[s]]
+k = "HDRDisplayOutputNits"
+c = "display"
+l = "HDR peak brightness (nits)"
+t = "int"
+min = 400.0
+max = 2000.0
+step = 50.0
+p = 0
+q = 1
+ev = "asa"
+desc = "Peak brightness the HDR tonemapper targets. Match your display."
+adv = true
+
+[[s]]
+k = "TheGammaCorrection"
+c = "display"
+l = "Gamma"
+t = "float"
+min = 1.5
+max = 3.0
+step = 0.05
+p = 0
+q = 2
+ev = "asa"
+desc = "Brightness gamma."
+adv = true
+
+[[s]]
+k = "FOVMultiplier"
+c = "display"
+l = "Field of view multiplier"
+t = "float"
+min = 0.8
+max = 1.25
+step = 0.01
+p = 1
+q = 1
+ev = "asa"
+desc = "Wider FOV shows more of the world, so it renders more (slightly lower fps)."
+adv = true
+
+[[s]]
+k = "bDontReduceGameResolutionInInventory"
+c = "display"
+l = "Keep resolution in inventory"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "By default the game lowers render resolution while the inventory is open. Turn this on to keep it sharp."
+adv = true
+
+# ------------------------------------------------------------------ upscaling and frame generation ([Startup] and ShooterGame keys)
+[[s]]
+k = "SuperResolutionSystem"
+sec = "Startup"
+c = "display"
+l = "Upscaler (menu value)"
+t = "int"
+min = 0.0
+max = 3.0
+step = 1.0
+p = 3
+q = 3
+ev = "asa"
+desc = "Which upscaler the menu selected. Arktimizer has not confirmed which number means which upscaler (1 was observed with FSR); set it in the game menu and read it back here."
+adv = true
+
+[[s]]
+k = "FSRQualityMode"
+sec = "Startup"
+c = "display"
+l = "FSR mode (menu)"
+t = "enum"
+o = [["0", "Native AA (1.0x)"], ["1", "Quality (1.5x)"], ["2", "Balanced (1.7x)"], ["3", "Performance (2.0x)"], ["4", "Ultra Performance (3.0x)"]]
+p = 3
+q = 3
+ev = "binary"
+desc = "FSR render scale. Mapping taken from the game's r.FidelityFX.FSR.QualityMode help text. Ultra Performance renders at a third of the resolution per axis."
+
+[[s]]
+k = "DLSSQualityMode"
+sec = "Startup"
+c = "display"
+l = "DLSS mode (menu)"
+t = "int"
+min = 0.0
+max = 5.0
+step = 1.0
+p = 3
+q = 3
+ev = "asa"
+desc = "DLSS quality mode chosen in the menu. The value-to-mode mapping is unconfirmed; choose it in the menu."
+adv = true
+
+[[s]]
+k = "FrameGenerationMethod"
+sec = "Startup"
+c = "framerate"
+l = "Frame generation method (menu)"
+t = "int"
+min = 0.0
+max = 2.0
+step = 1.0
+p = 0
+q = 1
+ev = "asa"
+desc = "Frame generation provider chosen in the menu (0 = off). Frame generation doubles displayed fps but adds latency and needs a 50 to 60 fps base to feel good. DLSS FG needs an RTX 40 or newer; FSR FG runs on any GPU."
+
+[[s]]
+k = "FrameGenerationMultiplier"
+sec = "Startup"
+c = "framerate"
+l = "Frame generation multiplier"
+t = "int"
+min = 1.0
+max = 4.0
+step = 1.0
+p = 0
+q = 0
+ev = "asa"
+desc = "Generated frames per rendered frame (2 = one generated frame)."
+adv = true
+
+[[s]]
+k = "ReflexEnabled"
+sec = "Startup"
+c = "framerate"
+l = "Reflex (startup)"
+t = "bool"
+p = 0
+q = 0
+ev = "asa"
+desc = "NVIDIA Reflex at startup."
+adv = true
+
+[[s]]
+k = "bEnableReflex"
+c = "framerate"
+l = "Reflex (menu)"
+t = "bool"
+p = 0
+q = 0
+ev = "asa"
+desc = "NVIDIA Reflex low-latency mode as stored by the menu."
+
+[[s]]
+k = "bEnableDLFG"
+c = "framerate"
+l = "DLSS frame generation"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "DLSS frame generation. RTX 40 series and newer only."
+adv = true
+
+# ------------------------------------------------------------------ lighting and shadows toggles
+[[s]]
+k = "bCinematicLightingMode"
+c = "lighting"
+l = "Cinematic lighting mode"
+t = "bool"
+p = 3
+q = 3
+ev = "asa"
+desc = "ASA's highest-quality lighting option (heavier GI and shadows). Beyond Epic."
+
+[[s]]
+k = "bEnableLowLightEnhancement"
+c = "lighting"
+l = "Low-light enhancement"
+t = "bool"
+p = 0
+q = 2
+ev = "asa"
+desc = "Brightens dark scenes (night, caves)."
+
+[[s]]
+k = "bUseDFAO"
+c = "lighting"
+l = "Distance-field AO"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Distance-field ambient occlusion (soft large-scale shading)."
+
+[[s]]
+k = "bUseDistanceFieldAmbientOcclusion"
+c = "lighting"
+l = "Distance-field AO (alt key)"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Second key the game keeps for distance-field AO. Arktimizer sets it together with bUseDFAO."
+adv = true
+
+[[s]]
+k = "bUseSSAO"
+c = "lighting"
+l = "Screen-space AO"
+t = "bool"
+p = 1
+q = 2
+ev = "asa"
+desc = "Screen-space ambient occlusion."
+
+[[s]]
+k = "bDistanceFieldShadowing"
+c = "shadows"
+l = "Distance-field shadows"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Soft distant shadows from distance fields."
+
+[[s]]
+k = "bDisableShadows"
+c = "shadows"
+l = "Disable shadows"
+t = "bool"
+p = 3
+q = 3
+ev = "asa"
+desc = "Turns off dynamic shadows. A large saving that makes the world look flat."
+warn = "Removes nearly all shadows."
+
+[[s]]
+k = "bDisableLightShafts"
+c = "atmosphere"
+l = "Disable light shafts"
+t = "bool"
+p = 1
+q = 2
+ev = "asa"
+desc = "Turns off screen-space sun shafts."
+
+[[s]]
+k = "bDisableBloom"
+c = "post"
+l = "Disable bloom"
+t = "bool"
+p = 1
+q = 2
+ev = "asa"
+desc = "Turns off the glow around bright lights."
+
+[[s]]
+k = "bUserMotionBlur"
+c = "post"
+l = "Motion blur"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "Motion blur."
+
+[[s]]
+k = "bFilmGrain"
+c = "post"
+l = "Film grain"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "Film grain noise."
+
+[[s]]
+k = "bEnableColorGrading"
+c = "post"
+l = "Color grading"
+t = "bool"
+p = 0
+q = 2
+ev = "asa"
+desc = "The game's color grading (mood per biome and time of day)."
+
+[[s]]
+k = "TrueSkyQuality"
+c = "atmosphere"
+l = "Sky quality (legacy)"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.01
+p = 2
+q = 2
+ev = "asa+community"
+desc = "Sky quality slider inherited from ARK: Survival Evolved. Players still set it (0.15 to 0.3); its effect on the UE5 sky is unverified."
+adv = true
+
+# ------------------------------------------------------------------ textures and detail
+[[s]]
+k = "bHighQualityAnisotropicFiltering"
+c = "textures"
+l = "High-quality anisotropic filtering"
+t = "bool"
+p = 1
+q = 2
+ev = "asa"
+desc = "Sharper textures at oblique angles. Not in the menu; almost free on modern GPUs."
+
+[[s]]
+k = "HighQualityMaterials"
+c = "geometry"
+l = "High-quality materials"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Full-quality material shaders."
+
+[[s]]
+k = "HighQualitySurfaces"
+c = "geometry"
+l = "High-quality surfaces"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Detailed surface shading (parallax and detail layers)."
+
+[[s]]
+k = "bHighQualityLODs"
+c = "geometry"
+l = "High-quality LODs"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Keeps more detailed model LODs at distance."
+
+[[s]]
+k = "LODScalar"
+c = "geometry"
+l = "Mesh LOD scalar"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 2
+q = 2
+ev = "asa"
+desc = "Mesh level-of-detail slider. Higher keeps detail further away."
+adv = true
+
+[[s]]
+k = "bDisableHLOD"
+c = "geometry"
+l = "Disable HLOD"
+t = "bool"
+p = 3
+q = 2
+ev = "asa+community"
+desc = "Turns off hierarchical LOD (merged distant proxies). Distant scenery looks more correct but costs more; some guides disable it to remove HLOD artifacts."
+
+[[s]]
+k = "bExtraLevelStreamingDistance"
+c = "geometry"
+l = "Extra streaming distance"
+t = "bool"
+p = 2
+v = 2
+q = 2
+ev = "asa"
+desc = "Streams world tiles in from further away. More detail and less pop-in, more RAM and VRAM."
+
+[[s]]
+k = "bUseLowQualityLevelStreaming"
+c = "geometry"
+l = "Low-quality level streaming"
+t = "bool"
+p = 1
+v = 1
+q = 1
+ev = "asa"
+desc = "Streams in cheaper versions of distant world tiles."
+
+[[s]]
+k = "ActiveLingeringWorldTiles"
+c = "geometry"
+l = "Lingering world tiles"
+t = "int"
+min = 0.0
+max = 16.0
+step = 1.0
+p = 1
+v = 2
+q = 0
+ev = "asa"
+desc = "World tiles kept in memory after you leave them. More = fewer reloads when you come back; uses more RAM."
+adv = true
+
+[[s]]
+k = "PreventDetailGraphics"
+c = "geometry"
+l = "Prevent detail graphics"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "Hides detail-only graphics. Exact scope unverified."
+adv = true
+
+# ------------------------------------------------------------------ foliage
+[[s]]
+k = "GroundClutterDensity"
+c = "foliage"
+l = "Ground clutter density"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 2
+q = 2
+ev = "asa+community"
+desc = "Grass and small plant density on the ground."
+
+[[s]]
+k = "GroundClutterRadius"
+c = "foliage"
+l = "Ground clutter distance"
+t = "float"
+min = 0.0
+max = 100000.0
+step = 500.0
+p = 2
+q = 2
+ev = "asa"
+desc = "How far ground clutter is drawn."
+adv = true
+
+[[s]]
+k = "bEnableFluidInteraction"
+c = "foliage"
+l = "Foliage and fluid interaction"
+t = "bool"
+p = 1
+q = 2
+ev = "asa"
+desc = "Foliage and water react to players and creatures moving through them."
+
+[[s]]
+k = "FoliageInteractionDistance"
+c = "foliage"
+l = "Foliage interaction distance"
+t = "float"
+min = 0.0
+max = 4.0
+step = 0.1
+p = 1
+q = 1
+ev = "asa"
+desc = "How far from you foliage reacts to movement."
+adv = true
+
+[[s]]
+k = "FoliageInteractionQuantityLimit"
+c = "foliage"
+l = "Foliage interaction limit"
+t = "float"
+min = 0.0
+max = 4.0
+step = 0.1
+p = 1
+q = 1
+ev = "asa"
+desc = "How many movers can bend foliage at once."
+adv = true
+
+# ------------------------------------------------------------------ effects
+[[s]]
+k = "bLowQualityVFX"
+c = "effects"
+l = "Low-quality VFX"
+t = "bool"
+p = 2
+q = 2
+ev = "asa"
+desc = "Uses simpler particle effects."
+
+[[s]]
+k = "bEnableFootstepDecals"
+c = "effects"
+l = "Footstep decals"
+t = "bool"
+p = 1
+q = 1
+ev = "asa+community"
+desc = "Footprints left in sand, snow and mud. Commonly disabled for fps in busy areas."
+
+[[s]]
+k = "bEnableFootstepParticles"
+c = "effects"
+l = "Footstep particles"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "Dust puffs from footsteps."
+
+[[s]]
+k = "bShowAmbientInsectsVFX"
+c = "effects"
+l = "Ambient insects"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "Flies, fireflies and other ambient insect effects."
+
+[[s]]
+k = "BubbleParticlesMultiplier"
+c = "effects"
+l = "Underwater bubbles"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 1
+q = 1
+ev = "asa"
+desc = "Amount of underwater bubble particles."
+adv = true
+
+[[s]]
+k = "bNoBloodEffects"
+c = "effects"
+l = "No blood effects"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "Disables blood."
+adv = true
+
+[[s]]
+k = "bDisablePaintings"
+c = "effects"
+l = "Disable paintings"
+t = "bool"
+p = 1
+v = 1
+q = 1
+ev = "asa"
+desc = "Hides player paintings on structures and canvases. Saves VRAM and helps in heavily painted bases."
+
+[[s]]
+k = "bUseSimpleDistanceMovement"
+c = "effects"
+l = "Simple distant movement"
+t = "bool"
+p = 2
+q = 1
+ev = "asa"
+desc = "Distant characters and creatures animate with cheaper movement updates. A CPU saving on busy servers."
+
+[[s]]
+k = "CameraShakeScale"
+c = "effects"
+l = "Camera shake"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 0
+q = 0
+ev = "asa"
+desc = "Strength of camera shake."
+adv = true
+
+[[s]]
+k = "bCameraViewBob"
+c = "effects"
+l = "View bob"
+t = "bool"
+p = 0
+q = 0
+ev = "asa"
+desc = "Camera bobbing while walking."
+adv = true
+
+# ------------------------------------------------------------------ batch 2 (2026-12-05): keys found in a real ASA GameUserSettings.ini (build 26821536)
+# Names confirmed as reflected properties in ArkAscended.exe. Where the meaning of each number is not confirmed, the description says so.
+[[s]]
+k = "FoliageInteractionDistanceLimit"
+c = "foliage"
+l = "Foliage interaction distance"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 1
+q = 1
+ev = "asa"
+desc = "How far away grass and bushes bend around players and creatures (the menu's foliage interaction slider; 0.5 seen in a real file). Lower saves CPU and GPU time in dense foliage."
+
+[[s]]
+k = "GUI3DWidgetQuality"
+c = "effects"
+l = "3D UI widget quality"
+t = "float"
+min = 0.0
+max = 1.0
+step = 0.25
+p = 0
+q = 1
+ev = "asa"
+desc = "Quality of 3D elements in the interface, such as inventory and character previews. Little effect on in-world frame rate."
+adv = true
+
+[[s]]
+k = "DynamicResolutionFrameTarget"
+c = "display"
+l = "Dynamic resolution frame target"
+t = "float"
+min = 0.0
+max = 240.0
+step = 5.0
+p = 0
+q = 2
+ev = "asa"
+desc = "Frame rate dynamic resolution aims for when it is on (bUseDynamicResolution). 0 was seen with dynamic resolution off; the game's default target is unconfirmed."
+adv = true
+
+[[s]]
+k = "EnableDLSS"
+c = "display"
+l = "DLSS enabled (menu value)"
+t = "int"
+min = -1.0
+max = 1.0
+step = 1.0
+p = 0
+q = 2
+ev = "asa"
+desc = "The menu's DLSS switch. -1 was seen with FSR selected, which suggests 'not chosen'; 0/1 are presumed off/on but unconfirmed. Choose DLSS in the game menu rather than here."
+adv = true
+
+[[s]]
+k = "SuperResolutionQualityLevel"
+c = "display"
+l = "Upscaler quality level (menu value)"
+t = "int"
+min = 0.0
+max = 5.0
+step = 1.0
+p = 0
+q = 2
+ev = "asa"
+desc = "Quality level for the selected upscaler as stored by the menu. The value-to-mode mapping is unconfirmed; set it in the menu."
+adv = true
+
+[[s]]
+k = "FrameMultiplier"
+c = "framerate"
+l = "Frame generation multiplier (menu value)"
+t = "int"
+min = 1.0
+max = 4.0
+step = 1.0
+p = 0
+q = 1
+ev = "asa"
+desc = "Displayed frames per rendered frame for frame generation, as stored by the menu (2 seen in a real file). Only matters while frame generation is on."
+adv = true
+
+[[s]]
+k = "LowLatencyEnabled"
+c = "framerate"
+l = "Low-latency mode at startup"
+t = "int"
+min = -1.0
+max = 1.0
+step = 1.0
+sec = "Startup"
+p = 0
+q = 0
+ev = "asa"
+desc = "Low-latency mode (Reflex on NVIDIA) as applied at startup. -1 was seen in a real file, likely 'use the default'; 0/1 presumed off/on but unconfirmed."
+adv = true
+
+[[s]]
+k = "bDisableTorporEffect"
+c = "post"
+l = "No torpor screen effect"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "Turns off the blur and distortion overlay while your character is knocked out or drugged. A comfort option; no performance effect."
+
+[[s]]
+k = "bUseHDRDisplayOutput"
+c = "display"
+l = "HDR output (second key)"
+t = "bool"
+p = 0
+q = 2
+ev = "asa"
+desc = "A second HDR switch stored by ASA next to bEnableHDROutput. Keep both the same; which one the game reads first is unconfirmed."
+adv = true
+
+[[s]]
+k = "HDRPaperWhiteNits"
+c = "display"
+l = "HDR paper white"
+t = "float"
+min = 80.0
+max = 500.0
+step = 1.0
+p = 0
+q = 2
+ev = "asa"
+desc = "Brightness of 'white' in HDR (203 nits is the broadcast reference and what the game stores). Raise it if HDR looks dim."
+adv = true
+
+[[s]]
+k = "HDRUILuminanceNits"
+c = "display"
+l = "HDR UI brightness"
+t = "float"
+min = 80.0
+max = 500.0
+step = 1.0
+p = 0
+q = 1
+ev = "asa"
+desc = "Brightness of the interface in HDR, used when bIsHDRUILuminanceSeparate is on."
+adv = true
+
+[[s]]
+k = "bIsHDRUILuminanceSeparate"
+c = "display"
+l = "Separate HDR UI brightness"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "Lets the interface use its own HDR brightness (HDRUILuminanceNits) instead of paper white."
+adv = true
+
+[[s]]
+k = "HDRDisplayMaxLuminance"
+c = "display"
+l = "HDR display peak"
+t = "float"
+min = 400.0
+max = 4000.0
+step = 50.0
+p = 0
+q = 2
+ev = "asa"
+desc = "Peak brightness used by HDR calibration (1400 seen in a real file). Match your display's measured peak."
+adv = true

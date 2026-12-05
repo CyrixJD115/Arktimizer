@@ -1,0 +1,2978 @@
+# Arktimizer settings catalog: console variables written to Engine.ini [SystemSettings].
+#
+# Every name here is checked against the installed ArkAscended.exe at runtime (and was present in Steam build 26821536 / UE 5.8.3).
+# Fields: k key, c category, l label, t type (bool|int|float|enum|text), d stock default when known, min/max/step, o enum options,
+#         p performance cost 0-3, v VRAM impact 0-3, q visual impact 0-3, ev evidence, desc, note, warn, adv (advanced), startup (needs restart).
+# Evidence (ev): binary = name and help text read from ASA's own binary; ue = stock Unreal Engine 5 semantics; asa = ARK-specific (binary help);
+#                community = reported by players (sources in research/LINUX_PROTON.md and research/HARDWARE_AND_PRESETS.md); several values combine as "binary+community".
+# Descriptions are Arktimizer's own words. Defaults are stock UE values; ASA's scalability groups may set different values at each menu level.
+
+# ------------------------------------------------------------------ display & upscaling
+[[s]]
+k = "r.AntiAliasingMethod"
+c = "display"
+l = "Anti-aliasing method"
+t = "enum"
+o = [["0", "None"], ["1", "FXAA"], ["2", "TAA"], ["4", "TSR"]]
+p = 2
+q = 3
+ev = "ue"
+desc = "Engine anti-aliasing when no vendor upscaler is active. TSR is UE5's temporal super resolution (best quality, more cost); FXAA is cheap but shimmers; None is sharp but aliased."
+note = "When DLSS or FSR is selected in the menu, the upscaler replaces this."
+
+[[s]]
+k = "r.Tonemapper.Sharpen"
+c = "display"
+l = "Sharpening"
+t = "float"
+d = "0"
+min = 0.0
+max = 2.0
+step = 0.05
+p = 0
+q = 2
+ev = "ue"
+desc = "Post-process sharpening. 0.3 to 0.8 restores crispness lost to upscaling and TAA at almost no cost. Too high causes halos."
+
+[[s]]
+k = "r.FidelityFX.FSR.Sharpness"
+c = "display"
+l = "FSR sharpness"
+t = "float"
+d = "0"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 0
+q = 2
+ev = "binary"
+desc = "FSR's own contrast-adaptive sharpening (RCAS). Only applies while FSR upscaling is active."
+
+[[s]]
+k = "r.FidelityFX.FSR.QualityMode"
+c = "display"
+l = "FSR quality mode"
+t = "enum"
+d = "1"
+o = [["0", "Native AA (1.0x)"], ["1", "Quality (1.5x)"], ["2", "Balanced (1.7x)"], ["3", "Performance (2.0x)"], ["4", "Ultra Performance (3.0x)"]]
+p = 3
+q = 3
+ev = "binary"
+desc = "FSR render scale. Ultra Performance renders at a third of your resolution per axis (640x360 at 1080p) and looks very soft; Quality or Balanced keeps detail."
+note = "The menu stores this as FSRQualityMode in GameUserSettings [Startup]; setting it here overrides the menu."
+adv = true
+
+[[s]]
+k = "r.NGX.DLSS.Preset"
+c = "display"
+l = "DLSS model preset"
+t = "enum"
+d = "0"
+o = [["0", "Game default"], ["1", "A"], ["2", "B"], ["3", "C"], ["4", "D"], ["5", "E"], ["6", "F"], ["7", "G"], ["10", "J"], ["11", "K (transformer)"], ["12", "L"], ["13", "M"], ["14", "N"], ["15", "O"]]
+p = 1
+q = 3
+ev = "binary"
+desc = "Forces a DLSS Super Resolution / DLAA model. K and newer are transformer models: sharper and more stable, slightly more expensive on RTX 20/30. Values 8 and 9 are unsupported."
+note = "Needs an RTX GPU, DLSS selected in the menu, and on Linux NVAPI (on by default in Proton 9+)."
+adv = true
+
+[[s]]
+k = "r.Streamline.DeepDVC.Enable"
+c = "display"
+l = "RTX Dynamic Vibrance"
+t = "bool"
+d = "0"
+p = 1
+q = 2
+ev = "binary"
+desc = "NVIDIA RTX Dynamic Vibrance (DeepDVC): an AI filter that adds color vibrance and contrast. Not exposed in the game menu."
+note = "RTX GPUs only. Pair with Intensity and Saturation boost below."
+adv = true
+
+[[s]]
+k = "r.Streamline.DeepDVC.Intensity"
+c = "display"
+l = "Dynamic Vibrance intensity"
+t = "float"
+d = "0.5"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 0
+q = 2
+ev = "binary"
+desc = "Strength of RTX Dynamic Vibrance. 0 disables it."
+adv = true
+
+[[s]]
+k = "r.Streamline.DeepDVC.SaturationBoost"
+c = "display"
+l = "Dynamic Vibrance saturation"
+t = "float"
+d = "0.5"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 0
+q = 2
+ev = "binary"
+desc = "Extra color saturation for RTX Dynamic Vibrance."
+adv = true
+
+[[s]]
+k = "r.DynamicRes.OperationMode"
+c = "display"
+l = "Dynamic resolution mode"
+t = "enum"
+o = [["0", "Off"], ["1", "Follow game setting"], ["2", "Always on"]]
+p = 0
+q = 2
+ev = "ue"
+desc = "Lets the engine lower render resolution when the GPU misses its frame budget, and raise it when there is headroom."
+adv = true
+
+[[s]]
+k = "r.DynamicRes.MinScreenPercentage"
+c = "display"
+l = "Dynamic resolution minimum %"
+t = "int"
+min = 25.0
+max = 100.0
+step = 5.0
+p = 0
+q = 2
+ev = "ue"
+desc = "Lowest render scale dynamic resolution may drop to. 60 to 70 avoids a smeary image in heavy scenes."
+adv = true
+
+[[s]]
+k = "r.DynamicRes.MaxScreenPercentage"
+c = "display"
+l = "Dynamic resolution maximum %"
+t = "int"
+min = 50.0
+max = 200.0
+step = 5.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Highest render scale dynamic resolution may use."
+adv = true
+
+[[s]]
+k = "r.Upscale.Quality"
+c = "display"
+l = "Spatial upscale filter"
+t = "enum"
+d = "3"
+o = [["0", "Nearest"], ["1", "Bilinear"], ["2", "Directional blur"], ["3", "Lanczos (default)"], ["4", "Gaussian unsharp"], ["5", "Lanczos 6-tap"]]
+p = 0
+q = 1
+ev = "ue"
+desc = "Filter used to scale a lower render resolution to the screen when no temporal upscaler is active."
+adv = true
+
+[[s]]
+k = "r.MaxAnisotropy"
+c = "textures"
+l = "Anisotropic filtering"
+t = "enum"
+o = [["0", "Off"], ["2", "2x"], ["4", "4x"], ["8", "8x"], ["16", "16x"]]
+p = 1
+q = 2
+ev = "ue"
+desc = "Texture sharpness at oblique angles (ground, roads). 8x to 16x costs almost nothing on modern GPUs and sharpens terrain a lot."
+
+# ------------------------------------------------------------------ frame rate & latency
+[[s]]
+k = "t.MaxFPS"
+c = "framerate"
+l = "Frame rate cap"
+t = "int"
+d = "0"
+min = 0.0
+max = 360.0
+step = 1.0
+p = 0
+q = 0
+ev = "ue"
+desc = "Engine frame cap; 0 = uncapped. A cap slightly under what your GPU sustains gives the smoothest frame pacing and keeps laptops cooler."
+note = "The menu's frame limit (FrameRateLimit) does the same; set one, not both."
+
+[[s]]
+k = "r.VSync"
+c = "framerate"
+l = "V-Sync"
+t = "bool"
+d = "0"
+p = 0
+q = 1
+ev = "ue"
+desc = "Syncs frames to the display refresh. Removes tearing, adds latency, and halves the frame rate when it drops under the refresh rate."
+
+[[s]]
+k = "rhi.SyncInterval"
+c = "framerate"
+l = "V-Sync interval"
+t = "int"
+d = "1"
+min = 0.0
+max = 4.0
+step = 1.0
+p = 0
+q = 0
+ev = "binary"
+desc = "With V-Sync on: 1 = every refresh, 2 = every second refresh (30 fps on 60 Hz, a steady low-end target)."
+adv = true
+
+[[s]]
+k = "r.OneFrameThreadLag"
+c = "framerate"
+l = "One-frame thread lag"
+t = "bool"
+d = "1"
+p = 1
+q = 0
+ev = "ue"
+desc = "Lets the game thread run one frame ahead of rendering. On = higher frame rate; Off = lower input latency, lower frame rate."
+adv = true
+
+[[s]]
+k = "r.GTSyncType"
+c = "framerate"
+l = "Game-thread sync"
+t = "enum"
+d = "0"
+o = [["0", "Sync with render thread"], ["1", "Sync with RHI thread"], ["2", "Sync with swap chain present"]]
+p = 1
+q = 0
+ev = "ue"
+desc = "How far the game thread may run ahead. Higher values can add throughput and latency."
+adv = true
+
+[[s]]
+k = "r.FinishCurrentFrame"
+c = "framerate"
+l = "Finish frame before next"
+t = "bool"
+d = "0"
+p = 2
+q = 0
+ev = "ue"
+desc = "Forces the GPU to finish each frame before the CPU starts the next. Lowest latency, but usually a large frame-rate loss."
+adv = true
+
+[[s]]
+k = "t.Streamline.Reflex.Enable"
+c = "framerate"
+l = "NVIDIA Reflex"
+t = "bool"
+p = 0
+q = 0
+ev = "binary"
+desc = "NVIDIA Reflex low-latency mode. Reduces input latency when GPU-bound. GeForce 900 series and newer."
+
+[[s]]
+k = "t.Streamline.Reflex.Mode"
+c = "framerate"
+l = "Reflex mode"
+t = "enum"
+o = [["0", "Off"], ["1", "Low latency"], ["2", "Low latency + boost"]]
+p = 0
+q = 0
+ev = "binary"
+desc = "Boost keeps GPU clocks high to shave a little more latency, at higher power draw (not ideal on battery)."
+
+[[s]]
+k = "t.IdleWhenNotForeground"
+c = "framerate"
+l = "Idle when alt-tabbed"
+t = "bool"
+d = "0"
+p = 0
+q = 0
+ev = "ue"
+desc = "Throttles the game while its window is not focused. Saves power and heat on laptops; harmless when playing."
+
+[[s]]
+k = "r.D3D12.UseAllowTearing"
+c = "framerate"
+l = "Allow tearing (DX12)"
+t = "bool"
+p = 0
+q = 0
+ev = "ue"
+desc = "Lets an uncapped, V-Sync-off frame rate present immediately in windowed/borderless mode (needed for VRR)."
+adv = true
+startup = true
+
+# ------------------------------------------------------------------ lighting & GI
+[[s]]
+k = "r.DynamicGlobalIlluminationMethod"
+c = "lighting"
+l = "Global illumination method"
+t = "enum"
+o = [["0", "None"], ["1", "Lumen"], ["2", "Screen-space GI"]]
+p = 3
+q = 3
+ev = "ue+community"
+desc = "Bounce lighting. Lumen looks best and costs most. Screen-space GI is a cheaper middle ground. None leaves only direct light and sky light, which looks flat."
+note = "Normally set by the Global Illumination menu level."
+
+[[s]]
+k = "r.Lumen.FinalGatherMethod"
+c = "lighting"
+l = "Lumen gather method"
+t = "enum"
+o = [["0", "Irradiance Field (Lumen Lite)"], ["1", "Screen Probe (full Lumen)"]]
+p = 3
+q = 2
+ev = "binary"
+desc = "UE 5.8's choice between the cheaper Irradiance Field Gather (targeted at mid-range PCs, lower quality) and the full Screen Probe Gather. The key lever for keeping Lumen on 4 to 6 GB GPUs."
+
+[[s]]
+k = "r.Lumen.DiffuseIndirect.Allow"
+c = "lighting"
+l = "Lumen GI allowed"
+t = "bool"
+d = "1"
+p = 3
+q = 3
+ev = "ue"
+desc = "Master switch for Lumen diffuse global illumination."
+
+[[s]]
+k = "r.Lumen.AsyncCompute"
+c = "lighting"
+l = "Lumen async compute"
+t = "bool"
+p = 1
+q = 0
+ev = "ue+community"
+desc = "Overlaps Lumen work with other GPU work. Players report smoother frame times on modern GPUs; can hurt on older ones."
+
+[[s]]
+k = "r.Lumen.TraceMeshSDFs"
+c = "lighting"
+l = "Lumen detail traces"
+t = "bool"
+d = "1"
+p = 2
+q = 1
+ev = "binary"
+desc = "Traces individual mesh distance fields for more accurate GI. Off uses only the coarse global distance field: cheaper in dense bases and forests."
+
+[[s]]
+k = "r.Lumen.TraceDistanceScale"
+c = "lighting"
+l = "Lumen trace distance"
+t = "float"
+d = "1"
+min = 0.25
+max = 4.0
+step = 0.05
+p = 2
+q = 1
+ev = "binary"
+desc = "Scales how far all Lumen rays travel. Lower is cheaper, with less distant bounce light."
+
+[[s]]
+k = "r.Lumen.ScreenProbeGather.DownsampleFactor"
+c = "lighting"
+l = "Lumen probe spacing"
+t = "int"
+d = "16"
+min = 8.0
+max = 64.0
+step = 4.0
+p = 3
+q = 2
+ev = "ue"
+desc = "Pixels between Lumen screen probes. Higher = fewer probes = cheaper and blurrier GI. 32 is a common mid-range value."
+
+[[s]]
+k = "r.Lumen.ScreenProbeGather.TracingOctahedronResolution"
+c = "lighting"
+l = "Lumen rays per probe"
+t = "int"
+d = "8"
+min = 4.0
+max = 16.0
+step = 1.0
+p = 2
+q = 2
+ev = "ue"
+desc = "Rays traced per probe (resolution squared). Lower = cheaper, noisier GI."
+adv = true
+
+[[s]]
+k = "r.Lumen.ScreenProbeGather.ShortRangeAO"
+c = "lighting"
+l = "Lumen short-range AO"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "ue"
+desc = "Fine contact shadows in corners and under objects from Lumen. Cheap but noticeable."
+
+[[s]]
+k = "r.Lumen.HardwareRayTracing"
+c = "lighting"
+l = "Lumen hardware ray tracing"
+t = "bool"
+d = "0"
+p = 3
+q = 2
+ev = "ue+community"
+desc = "Uses RT cores for Lumen. More accurate, more expensive; RTX 30 series and up with 8 GB or more. Reports conflict on whether ASA honors it."
+adv = true
+
+[[s]]
+k = "r.Lumen.IrradianceFieldGather.ProbeResolution"
+c = "lighting"
+l = "Lumen Lite probe resolution"
+t = "int"
+min = 4.0
+max = 32.0
+step = 1.0
+p = 2
+q = 2
+ev = "binary"
+desc = "Resolution of each irradiance probe when Lumen uses Irradiance Field Gather (Lumen Lite). Lower is cheaper."
+adv = true
+
+[[s]]
+k = "r.Lumen.IrradianceFieldGather.GridResolution"
+c = "lighting"
+l = "Lumen Lite grid resolution"
+t = "int"
+min = 16.0
+max = 128.0
+step = 8.0
+p = 2
+q = 2
+ev = "binary"
+desc = "Density of the irradiance probe grid in Lumen Lite. Lower is cheaper and coarser."
+adv = true
+
+[[s]]
+k = "r.SkyLightingQuality"
+c = "lighting"
+l = "Sky lighting quality"
+t = "enum"
+d = "1"
+o = [["0", "Low"], ["1", "High"]]
+p = 1
+q = 1
+ev = "ue"
+desc = "Quality of sky light ambient lighting."
+
+[[s]]
+k = "r.DistanceFieldAO"
+c = "lighting"
+l = "Distance-field AO"
+t = "bool"
+p = 2
+q = 2
+ev = "ue"
+desc = "Large-scale ambient occlusion from mesh distance fields (soft darkening under cliffs and trees). Mostly used without Lumen."
+
+[[s]]
+k = "r.AmbientOcclusionLevels"
+c = "lighting"
+l = "SSAO levels"
+t = "int"
+d = "-1"
+min = -1.0
+max = 4.0
+step = 1.0
+p = 1
+q = 2
+ev = "ue"
+desc = "Screen-space AO detail. 0 disables SSAO; -1 lets quality settings decide."
+
+[[s]]
+k = "r.AmbientOcclusionMaxQuality"
+c = "lighting"
+l = "SSAO max quality"
+t = "int"
+d = "100"
+min = 0.0
+max = 100.0
+step = 5.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Caps SSAO sample quality in percent."
+adv = true
+
+[[s]]
+k = "r.ContactShadows"
+c = "lighting"
+l = "Contact shadows"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue"
+desc = "Short screen-space shadows that ground small details."
+
+[[s]]
+k = "r.CapsuleShadows"
+c = "lighting"
+l = "Capsule shadows"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue"
+desc = "Soft indirect shadows from characters approximated with capsules."
+adv = true
+
+[[s]]
+k = "r.SSGI.Quality"
+c = "lighting"
+l = "Screen-space GI quality"
+t = "int"
+d = "0"
+min = 0.0
+max = 4.0
+step = 1.0
+p = 2
+q = 2
+ev = "ue"
+desc = "Quality of screen-space GI when that method is active. 0 = off."
+adv = true
+
+[[s]]
+k = "r.SubsurfaceScattering"
+c = "lighting"
+l = "Subsurface scattering"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue"
+desc = "Light passing through skin, leaves and creatures. Off makes skin look waxy; small saving."
+
+[[s]]
+k = "r.SSS.HalfRes"
+c = "lighting"
+l = "Half-res subsurface scattering"
+t = "bool"
+p = 1
+q = 0
+ev = "ue"
+desc = "Computes subsurface scattering at half resolution: cheaper, rarely visible."
+adv = true
+
+[[s]]
+k = "r.LightFunctionQuality"
+c = "lighting"
+l = "Light function quality"
+t = "int"
+min = 0.0
+max = 2.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Quality of animated light patterns (cloud shadows on terrain). 0 disables them."
+adv = true
+
+[[s]]
+k = "r.SkylightIntensityMultiplier"
+c = "lighting"
+l = "Sky light intensity"
+t = "float"
+d = "1"
+min = 0.0
+max = 3.0
+step = 0.05
+p = 0
+q = 2
+ev = "ue"
+desc = "Multiplies ambient sky lighting. Values above 1 brighten shadows: useful at night or in caves, but it changes the intended look."
+adv = true
+
+# ------------------------------------------------------------------ shadows
+[[s]]
+k = "r.ShadowQuality"
+c = "shadows"
+l = "Shadow filtering quality"
+t = "int"
+d = "5"
+min = 0.0
+max = 5.0
+step = 1.0
+p = 2
+q = 3
+ev = "ue+community"
+desc = "Shadow filtering quality. 0 turns dynamic shadows off entirely, a big saving that makes the world look flat."
+warn = "0 removes almost all dynamic shadows."
+
+[[s]]
+k = "r.Shadow.Virtual.Enable"
+c = "shadows"
+l = "Virtual shadow maps"
+t = "bool"
+d = "1"
+p = 3
+q = 3
+ev = "ue+community"
+desc = "UE5 virtual shadow maps: very sharp, stable shadows; costly and VRAM-hungry. Off falls back to classic cascaded shadows (cheaper, softer, more pop-in)."
+startup = true
+
+[[s]]
+k = "r.Shadow.Virtual.ResolutionLodBiasDirectional"
+c = "shadows"
+l = "Sun shadow resolution bias"
+t = "float"
+min = -2.0
+max = 4.0
+step = 0.25
+p = 3
+q = 2
+ev = "ue"
+desc = "Higher = lower-resolution sun shadows = cheaper. Each +1 halves shadow resolution. Small increases are hard to see."
+
+[[s]]
+k = "r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving"
+c = "shadows"
+l = "Sun shadow bias (moving)"
+t = "float"
+min = -2.0
+max = 4.0
+step = 0.25
+p = 2
+q = 1
+ev = "ue"
+desc = "Resolution bias for shadows of moving objects (creatures, swaying trees). Raising it saves cost where blur is hidden by motion."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.ResolutionLodBiasLocal"
+c = "shadows"
+l = "Local light shadow bias"
+t = "float"
+min = -2.0
+max = 4.0
+step = 0.25
+p = 2
+q = 1
+ev = "ue"
+desc = "Resolution bias for shadows from torches, lamps and other local lights."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.MaxPhysicalPages"
+c = "shadows"
+l = "Shadow page pool"
+t = "int"
+d = "4096"
+min = 1024.0
+max = 16384.0
+step = 512.0
+p = 0
+v = 3
+q = 1
+ev = "ue"
+desc = "Memory pool for virtual shadow map pages (about 64 KB each). 2048 saves VRAM on 4 GB cards; too low causes blocky or missing shadows and an on-screen overflow warning."
+
+[[s]]
+k = "r.Shadow.Virtual.SMRT.RayCountDirectional"
+c = "shadows"
+l = "Soft shadow rays (sun)"
+t = "int"
+d = "8"
+min = 0.0
+max = 16.0
+step = 1.0
+p = 2
+q = 2
+ev = "ue"
+desc = "Rays per pixel for soft sun-shadow penumbras. 0 = hard shadows (cheapest); 4 is a good middle."
+
+[[s]]
+k = "r.Shadow.Virtual.SMRT.SamplesPerRayDirectional"
+c = "shadows"
+l = "Soft shadow samples (sun)"
+t = "int"
+d = "4"
+min = 0.0
+max = 16.0
+step = 1.0
+p = 2
+q = 1
+ev = "ue"
+desc = "Samples along each soft-shadow ray."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.SMRT.RayCountLocal"
+c = "shadows"
+l = "Soft shadow rays (local)"
+t = "int"
+d = "8"
+min = 0.0
+max = 16.0
+step = 1.0
+p = 2
+q = 1
+ev = "ue"
+desc = "Soft-shadow rays for local lights."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.Cache"
+c = "shadows"
+l = "Shadow caching"
+t = "bool"
+d = "1"
+p = 2
+q = 0
+ev = "ue"
+desc = "Reuses unchanged shadow pages between frames. Keep on: turning it off costs a lot."
+adv = true
+
+[[s]]
+k = "r.Shadow.CSM.MaxCascades"
+c = "shadows"
+l = "Shadow cascades"
+t = "int"
+min = 1.0
+max = 10.0
+step = 1.0
+p = 2
+q = 2
+ev = "ue+community"
+desc = "Cascades for classic sun shadows (when virtual shadow maps are off). Fewer = cheaper, blurrier distant shadows."
+
+[[s]]
+k = "r.Shadow.MaxResolution"
+c = "shadows"
+l = "Classic shadow resolution"
+t = "int"
+d = "2048"
+min = 128.0
+max = 4096.0
+step = 128.0
+p = 2
+v = 1
+q = 2
+ev = "ue"
+desc = "Maximum resolution of classic (non-virtual) shadow maps."
+adv = true
+
+[[s]]
+k = "r.Shadow.DistanceScale"
+c = "shadows"
+l = "Shadow distance"
+t = "float"
+d = "1"
+min = 0.1
+max = 2.0
+step = 0.05
+p = 2
+q = 2
+ev = "ue"
+desc = "Scales how far dynamic shadows render. Lower = cheaper, with shadows fading in closer to you."
+
+[[s]]
+k = "r.Shadow.RadiusThreshold"
+c = "shadows"
+l = "Small-object shadow cull"
+t = "float"
+d = "0.01"
+min = 0.0
+max = 0.2
+step = 0.005
+p = 1
+q = 1
+ev = "ue"
+desc = "Objects smaller than this fraction of the screen cast no shadow. Raising it skips shadows of small clutter."
+adv = true
+
+[[s]]
+k = "r.DistanceFieldShadowing"
+c = "shadows"
+l = "Distance-field shadows"
+t = "bool"
+p = 2
+q = 1
+ev = "ue"
+desc = "Soft distant shadows from mesh distance fields. The menu's Distance Field Shadowing option."
+
+[[s]]
+k = "r.DFShadowQuality"
+c = "shadows"
+l = "Distance-field shadow quality"
+t = "int"
+min = 0.0
+max = 3.0
+step = 1.0
+p = 2
+q = 1
+ev = "ue"
+desc = "Quality of distance-field shadows. 0 disables them."
+adv = true
+
+# ------------------------------------------------------------------ reflections
+[[s]]
+k = "r.ReflectionMethod"
+c = "reflections"
+l = "Reflection method"
+t = "enum"
+o = [["0", "None"], ["1", "Lumen"], ["2", "Screen-space (SSR)"]]
+p = 2
+q = 2
+ev = "ue+community"
+desc = "Lumen reflections are accurate and expensive; SSR is cheaper but disappears at screen edges. Water reflections follow this."
+
+[[s]]
+k = "r.Lumen.Reflections.Allow"
+c = "reflections"
+l = "Lumen reflections allowed"
+t = "bool"
+d = "1"
+p = 2
+q = 2
+ev = "ue+community"
+desc = "Off falls back to screen-space reflections. Saves a little; players report missing edges in water reflections."
+
+[[s]]
+k = "r.Lumen.Reflections.DownsampleFactor"
+c = "reflections"
+l = "Lumen reflection downsample"
+t = "int"
+d = "1"
+min = 1.0
+max = 4.0
+step = 1.0
+p = 2
+q = 1
+ev = "ue"
+desc = "Traces reflections at 1/N resolution. 2 roughly quarters the reflection cost with soft but stable results."
+
+[[s]]
+k = "r.Lumen.Reflections.MaxRoughnessToTrace"
+c = "reflections"
+l = "Lumen reflection roughness cut"
+t = "float"
+d = "0.4"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 2
+q = 1
+ev = "ue"
+desc = "Only surfaces glossier than this get traced reflections; rougher ones use cheaper approximations."
+adv = true
+
+[[s]]
+k = "r.Lumen.Reflections.ScreenSpaceReconstruction"
+c = "reflections"
+l = "Lumen reflection reconstruction"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue"
+desc = "Spatial reconstruction that cleans up noise in rough reflections."
+adv = true
+
+[[s]]
+k = "r.Lumen.Reflections.Temporal"
+c = "reflections"
+l = "Lumen reflection temporal filter"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue"
+desc = "Temporal accumulation for reflections. Off is slightly cheaper and noisier."
+adv = true
+
+[[s]]
+k = "r.SSR.Quality"
+c = "reflections"
+l = "SSR quality"
+t = "int"
+d = "3"
+min = 0.0
+max = 4.0
+step = 1.0
+p = 2
+q = 1
+ev = "ue"
+desc = "Quality of screen-space reflections. 0 disables SSR."
+
+[[s]]
+k = "r.ReflectionEnvironment"
+c = "reflections"
+l = "Reflection captures"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "ue"
+desc = "Static reflection captures and sky reflections. Off makes metal and wet surfaces look flat; tiny saving."
+adv = true
+
+# ------------------------------------------------------------------ textures & streaming
+[[s]]
+k = "r.Streaming.PoolSize"
+c = "textures"
+l = "Texture pool (MB)"
+t = "int"
+min = 0.0
+max = 16384.0
+step = 64.0
+p = 0
+v = 3
+q = 3
+ev = "ue"
+desc = "Video memory reserved for streamed textures. Too small = blurry textures and pop-in; too large on a small card = spill into system RAM, which shows as stutter. 0 means unlimited (bad on 4 GB)."
+warn = "On 4 GB cards keep this well below your VRAM: other systems (shadows, Lumen, Nanite) need memory too."
+
+[[s]]
+k = "r.Streaming.LimitPoolSizeToVRAM"
+c = "textures"
+l = "Limit pool to VRAM"
+t = "bool"
+d = "0"
+p = 0
+v = 2
+q = 0
+ev = "ue"
+desc = "Keeps the texture pool inside available VRAM instead of overcommitting. Recommended on 4 to 6 GB cards."
+
+[[s]]
+k = "r.Streaming.UseFixedPoolSize"
+c = "textures"
+l = "Fixed pool size"
+t = "bool"
+d = "0"
+p = 0
+v = 1
+q = 0
+ev = "ue"
+desc = "Pins the pool at the configured size instead of letting the engine adjust it."
+adv = true
+startup = true
+
+[[s]]
+k = "r.Streaming.MaxEffectiveScreenSize"
+c = "textures"
+l = "Texture screen-size cap"
+t = "int"
+d = "0"
+min = 0.0
+max = 4096.0
+step = 64.0
+p = 0
+v = 2
+q = 1
+ev = "ue"
+desc = "Streams textures as if the screen were at most this many pixels tall. Set to your real render height when upscaling, so you don't stream mips you cannot see. 0 = no cap."
+
+[[s]]
+k = "r.Streaming.MipBias"
+c = "textures"
+l = "Texture mip bias"
+t = "float"
+d = "0"
+min = -2.0
+max = 4.0
+step = 0.25
+p = 0
+v = 3
+q = 2
+ev = "ue+community"
+desc = "Positive values load smaller mips (less VRAM, softer textures). Negative values demand sharper mips and raise VRAM use."
+warn = "Negative values on a 4 GB card increase stutter."
+
+[[s]]
+k = "r.Streaming.UsePerTextureBias"
+c = "textures"
+l = "Per-texture bias under pressure"
+t = "bool"
+d = "1"
+p = 0
+v = 2
+q = 1
+ev = "ue"
+desc = "When the pool is full, drop detail from the least important textures first instead of everything evenly."
+
+[[s]]
+k = "r.Streaming.Boost"
+c = "textures"
+l = "Streaming boost"
+t = "float"
+d = "1"
+min = 0.5
+max = 3.0
+step = 0.1
+p = 0
+v = 3
+q = 1
+ev = "ue+community"
+desc = "Multiplies the resolution the streamer requests. Above 1 = sharper but much more VRAM."
+warn = "Above 1 on 4 GB cards makes VRAM pressure worse."
+
+[[s]]
+k = "r.Streaming.FullyLoadUsedTextures"
+c = "textures"
+l = "Fully load used textures"
+t = "bool"
+d = "0"
+p = 0
+v = 3
+q = 1
+ev = "ue+community"
+desc = "Loads every used texture at full resolution. Removes texture pop-in on 12 GB+ cards; overflows smaller cards."
+warn = "Do not enable on 4 to 8 GB cards."
+
+[[s]]
+k = "r.TextureStreaming"
+c = "textures"
+l = "Texture streaming"
+t = "bool"
+d = "1"
+p = 0
+v = 3
+q = 1
+ev = "ue+community"
+desc = "Turning streaming off loads all textures fully. Some 16 GB users like it; on anything smaller it exhausts VRAM."
+warn = "0 is only for 16 GB+ cards."
+adv = true
+
+[[s]]
+k = "r.Streaming.HiddenPrimitiveScale"
+c = "textures"
+l = "Hidden object texture scale"
+t = "float"
+d = "0.5"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 0
+v = 1
+q = 0
+ev = "ue"
+desc = "Texture resolution for objects not currently visible. Lower saves VRAM; higher reduces pop-in when turning around."
+adv = true
+
+[[s]]
+k = "r.Streaming.FramesForFullUpdate"
+c = "textures"
+l = "Streaming update frames"
+t = "int"
+d = "5"
+min = 1.0
+max = 30.0
+step = 1.0
+p = 1
+v = 0
+q = 1
+ev = "ue"
+desc = "Frames the streamer takes for a full update. Higher spreads CPU work (smoother) but reacts slower to camera moves."
+adv = true
+
+[[s]]
+k = "r.Streaming.AmortizeCPUToGPUCopy"
+c = "textures"
+l = "Amortize texture uploads"
+t = "bool"
+d = "0"
+p = 1
+v = 0
+q = 0
+ev = "ue"
+desc = "Spreads texture uploads across frames instead of spiking. Can steady 1% lows when moving fast."
+
+[[s]]
+k = "r.Streaming.MaxNumTexturesToStreamPerFrame"
+c = "textures"
+l = "Max textures per frame"
+t = "int"
+d = "0"
+min = 0.0
+max = 64.0
+step = 1.0
+p = 1
+q = 0
+ev = "ue"
+desc = "Limits texture uploads per frame when amortizing (0 = no limit)."
+adv = true
+
+[[s]]
+k = "r.Streaming.MaxTempMemoryAllowed"
+c = "textures"
+l = "Streaming temp memory (MB)"
+t = "int"
+d = "50"
+min = 16.0
+max = 512.0
+step = 8.0
+p = 0
+v = 1
+q = 0
+ev = "ue"
+desc = "Scratch memory used while streaming textures."
+adv = true
+
+[[s]]
+k = "r.VT.PoolSizeScale"
+c = "textures"
+l = "Virtual texture pool scale"
+t = "float"
+d = "1"
+min = 0.25
+max = 4.0
+step = 0.25
+p = 0
+v = 2
+q = 1
+ev = "ue"
+desc = "Scales virtual texture pools (landscape and runtime virtual textures). Lower saves VRAM at the risk of blurry ground."
+adv = true
+startup = true
+
+# ------------------------------------------------------------------ geometry, Nanite & LOD
+[[s]]
+k = "r.ViewDistanceScale"
+c = "geometry"
+l = "View distance scale"
+t = "float"
+d = "1"
+min = 0.2
+max = 3.0
+step = 0.05
+p = 2
+q = 3
+ev = "ue"
+desc = "Multiplies draw distance of objects. Above 1 goes beyond the menu's Epic view distance; costs CPU (draw calls) and GPU."
+
+[[s]]
+k = "r.StaticMeshLODDistanceScale"
+c = "geometry"
+l = "Mesh LOD distance scale"
+t = "float"
+d = "1"
+min = 0.25
+max = 4.0
+step = 0.05
+p = 2
+q = 2
+ev = "ue"
+desc = "Higher values switch non-Nanite meshes to simpler LODs sooner (cheaper). Below 1 keeps detail further away."
+
+[[s]]
+k = "r.SkeletalMeshLODBias"
+c = "geometry"
+l = "Creature and character LOD bias"
+t = "int"
+d = "0"
+min = -2.0
+max = 4.0
+step = 1.0
+p = 2
+q = 2
+ev = "ue"
+desc = "Positive values use simpler models for creatures and players: a CPU and GPU saving in big tame bases."
+
+[[s]]
+k = "r.Nanite.MaxPixelsPerEdge"
+c = "geometry"
+l = "Nanite detail"
+t = "float"
+d = "1"
+min = 0.5
+max = 8.0
+step = 0.25
+p = 3
+q = 2
+ev = "ue+community"
+desc = "Target triangle edge length in pixels. 2 is nearly invisible and cheaper; 4 is a large saving with softer geometry. Below 1 is beyond Epic."
+
+[[s]]
+k = "r.Nanite.ViewMeshLODBias.Offset"
+c = "geometry"
+l = "Nanite LOD bias"
+t = "float"
+d = "0"
+min = -2.0
+max = 4.0
+step = 0.25
+p = 2
+q = 2
+ev = "ue"
+desc = "Biases Nanite mesh detail. Positive = coarser and cheaper."
+adv = true
+
+[[s]]
+k = "r.Nanite.Voxels.MaxPixelsPerEdge"
+c = "geometry"
+l = "Nanite voxel detail"
+t = "float"
+min = 0.5
+max = 8.0
+step = 0.25
+p = 2
+q = 1
+ev = "binary"
+desc = "Detail target for Nanite voxelized distant geometry (UE 5.7+ foliage and far-field LOD). Higher is cheaper."
+adv = true
+
+[[s]]
+k = "r.Nanite.Streaming.StreamingPoolSize"
+c = "geometry"
+l = "Nanite streaming pool (MB)"
+t = "int"
+d = "512"
+min = 128.0
+max = 2048.0
+step = 64.0
+p = 0
+v = 3
+q = 1
+ev = "ue"
+desc = "VRAM for streamed Nanite geometry. Smaller saves VRAM on 4 GB cards but can show coarse geometry."
+startup = true
+
+[[s]]
+k = "r.DetailMode"
+c = "geometry"
+l = "Detail mode"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"]]
+p = 1
+q = 1
+ev = "ue"
+desc = "Hides objects and effects flagged as high-detail-only at lower settings."
+
+[[s]]
+k = "r.MaterialQualityLevel"
+c = "geometry"
+l = "Material quality"
+t = "enum"
+o = [["0", "Low"], ["2", "Medium"], ["1", "High"], ["3", "Epic"]]
+p = 2
+q = 2
+ev = "ue"
+desc = "Shader complexity tier for materials. Note UE's odd order: 1 = High, 2 = Medium."
+startup = true
+
+[[s]]
+k = "r.Decal.FadeScreenSizeMult"
+c = "geometry"
+l = "Decal fade distance"
+t = "float"
+d = "1"
+min = 0.1
+max = 3.0
+step = 0.1
+p = 1
+q = 1
+ev = "ue"
+desc = "Scales how early decals (footprints, blood, dirt) fade out. Lower = they fade sooner and cost less."
+adv = true
+
+# ------------------------------------------------------------------ foliage & grass
+[[s]]
+k = "foliage.DensityScale"
+c = "foliage"
+l = "Foliage density"
+t = "float"
+d = "1"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 2
+q = 2
+ev = "ue"
+desc = "Fraction of scalable foliage instances kept (bushes, small trees). Applied when areas load."
+
+[[s]]
+k = "foliage.LODDistanceScale"
+c = "foliage"
+l = "Foliage LOD distance"
+t = "float"
+d = "1"
+min = 0.25
+max = 4.0
+step = 0.05
+p = 2
+q = 2
+ev = "ue+community"
+desc = "Scale for foliage LOD switch distance. Higher keeps detailed foliage further away (more cost). ASA's vertex-count scaler also adjusts this at runtime."
+
+[[s]]
+k = "foliage.MaxTrianglesToRender"
+c = "foliage"
+l = "Foliage triangle budget"
+t = "int"
+d = "100000000"
+min = 100000.0
+max = 100000000.0
+step = 100000.0
+p = 3
+q = 2
+ev = "binary+community"
+desc = "Cap on foliage triangles per frame. Players report 10 million costs nothing visible and helps a lot; down to about 300000 it is still acceptable."
+
+[[s]]
+k = "foliage.CullDistanceScale"
+c = "foliage"
+l = "Foliage cull distance"
+t = "float"
+d = "1"
+min = 0.1
+max = 3.0
+step = 0.05
+p = 2
+q = 2
+ev = "binary"
+desc = "Multiplies how far foliage instances are drawn."
+
+[[s]]
+k = "foliage.DitheredLOD"
+c = "foliage"
+l = "Dithered foliage LOD"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue"
+desc = "Cross-fades foliage LOD changes instead of popping."
+adv = true
+
+[[s]]
+k = "grass.Enable"
+c = "foliage"
+l = "Grass"
+t = "bool"
+d = "1"
+p = 2
+q = 3
+ev = "binary+community"
+desc = "Landscape grass on or off. A big saving on low-end GPUs and the Steam Deck."
+warn = "Turning grass off also removes cover; some servers treat that as an unfair advantage."
+
+[[s]]
+k = "grass.densityScale"
+c = "foliage"
+l = "Grass density"
+t = "float"
+d = "1"
+min = 0.0
+max = 3.0
+step = 0.05
+p = 2
+q = 2
+ev = "binary+community"
+desc = "Multiplier on all grass densities. Some high-end players raise it above 1 (2 to 2.6) for lusher fields; low-end players lower it."
+
+[[s]]
+k = "grass.CullDistanceScale"
+c = "foliage"
+l = "Grass draw distance"
+t = "float"
+d = "1"
+min = 0.1
+max = 3.0
+step = 0.05
+p = 2
+q = 2
+ev = "binary+community"
+desc = "Multiplier on grass cull distances."
+
+[[s]]
+k = "grass.sizeScale"
+c = "foliage"
+l = "Grass size"
+t = "float"
+d = "1"
+min = 0.0
+max = 2.0
+step = 0.05
+p = 1
+q = 2
+ev = "binary+community"
+desc = "Multiplier on all grass sizes. Values under 1 make grass shorter (common in PvP)."
+
+[[s]]
+k = "grass.DisableDynamicShadows"
+c = "foliage"
+l = "Grass shadows off"
+t = "bool"
+d = "0"
+p = 2
+q = 1
+ev = "binary"
+desc = "Stops grass from casting dynamic shadows: a sizeable saving, mostly invisible at a distance."
+
+[[s]]
+k = "ark.FoliagePhysicalInteractionDistanceScale"
+c = "foliage"
+l = "Foliage interaction distance"
+t = "float"
+min = 0.0
+max = 4.0
+step = 0.1
+p = 1
+q = 1
+ev = "asa"
+desc = "How far foliage bends around players and creatures. The game's own guide: 1.0 Low, 1.5 Medium, 3.0 High, 4.0 Epic."
+
+[[s]]
+k = "ark.FoliagePhysicalInteractionQuantityLimitScale"
+c = "foliage"
+l = "Foliage interaction count"
+t = "float"
+min = 0.0
+max = 4.0
+step = 0.1
+p = 1
+q = 1
+ev = "asa"
+desc = "Scales how many actors can push foliage at once."
+adv = true
+
+# ------------------------------------------------------------------ sky, clouds & fog
+[[s]]
+k = "r.VolumetricCloud"
+c = "atmosphere"
+l = "Volumetric clouds"
+t = "bool"
+d = "1"
+p = 3
+q = 3
+ev = "binary+community"
+desc = "The single most expensive effect in ASA. Players report 20 fps or about 40% more with it off, but the sky then loses its clouds. Prefer lowering the sample counts below."
+
+[[s]]
+k = "r.VolumetricCloud.ViewRaySampleMaxCount"
+c = "atmosphere"
+l = "Cloud quality (max samples)"
+t = "int"
+d = "768"
+min = 16.0
+max = 1024.0
+step = 8.0
+p = 3
+q = 2
+ev = "binary+community"
+desc = "Maximum samples per cloud ray. Players keep good-looking clouds at about 232; below that, quality drops quickly."
+
+[[s]]
+k = "r.VolumetricCloud.SampleMinCount"
+c = "atmosphere"
+l = "Cloud minimum samples"
+t = "int"
+d = "2"
+min = 2.0
+max = 256.0
+step = 2.0
+p = 2
+q = 1
+ev = "binary+community"
+desc = "Minimum samples per ray. Raising it (120 to 160) reduces flicker in near clouds at extra cost."
+adv = true
+
+[[s]]
+k = "r.VolumetricCloud.StepSizeOnZeroConservativeDensity"
+c = "atmosphere"
+l = "Cloud empty-space step"
+t = "int"
+d = "1"
+min = 1.0
+max = 8.0
+step = 1.0
+p = 2
+q = 1
+ev = "binary+community"
+desc = "Larger steps through empty parts of the cloud layer. 2 to 4 saves time with little visible change."
+adv = true
+
+[[s]]
+k = "r.VolumetricCloud.ReflectionRaySampleMaxCount"
+c = "atmosphere"
+l = "Cloud reflection samples"
+t = "int"
+d = "80"
+min = 8.0
+max = 256.0
+step = 4.0
+p = 1
+q = 1
+ev = "binary"
+desc = "Samples for clouds seen in reflections (water, captures)."
+adv = true
+
+[[s]]
+k = "r.VolumetricCloud.ShadowMap"
+c = "atmosphere"
+l = "Cloud shadows"
+t = "bool"
+d = "1"
+p = 2
+q = 2
+ev = "binary"
+desc = "Clouds cast shadows on the world."
+
+[[s]]
+k = "r.VolumetricCloud.SkyAO"
+c = "atmosphere"
+l = "Cloud sky occlusion"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "binary"
+desc = "Clouds darken sky light under them."
+adv = true
+
+[[s]]
+k = "r.VolumetricCloud.EmptySpaceSkipping"
+c = "atmosphere"
+l = "Cloud empty-space skipping"
+t = "bool"
+d = "0"
+p = 1
+q = 0
+ev = "binary+community"
+desc = "Skips empty parts of the cloud layer before ray marching. Can save time with sparse clouds; reports are mixed."
+adv = true
+
+[[s]]
+k = "r.VolumetricRenderTarget.Mode"
+c = "atmosphere"
+l = "Cloud render resolution"
+t = "enum"
+o = [["0", "Quarter-res trace, half-res reconstruct"], ["1", "Half-res trace"], ["2", "Quarter-res trace, full-res reconstruct"], ["3", "Low-res, no reconstruction"]]
+p = 3
+q = 2
+ev = "binary"
+desc = "Resolution clouds are traced at before upscaling. Mode 1 is sharper and costs more; modes 0 and 2 trace at quarter resolution."
+
+[[s]]
+k = "r.VolumetricFog"
+c = "atmosphere"
+l = "Volumetric fog"
+t = "bool"
+d = "1"
+p = 2
+q = 3
+ev = "binary+community"
+desc = "Volumetric fog and light shafts through it (god rays). Turning it off is a common big saving, but removes atmosphere. Prefer the grid settings below."
+
+[[s]]
+k = "r.VolumetricFog.GridPixelSize"
+c = "atmosphere"
+l = "Fog grid cell size"
+t = "int"
+d = "8"
+min = 4.0
+max = 32.0
+step = 2.0
+p = 2
+q = 1
+ev = "binary"
+desc = "Screen pixels per fog cell. 16 is about four times cheaper than 8; god rays remain, slightly softer. 4 is beyond Epic."
+
+[[s]]
+k = "r.VolumetricFog.GridSizeZ"
+c = "atmosphere"
+l = "Fog depth slices"
+t = "int"
+d = "128"
+min = 32.0
+max = 256.0
+step = 16.0
+p = 2
+q = 1
+ev = "binary"
+desc = "Depth slices in the fog volume. 64 halves the cost of 128."
+
+[[s]]
+k = "r.VolumetricFog.HistoryMissSupersampleCount"
+c = "atmosphere"
+l = "Fog history supersampling"
+t = "int"
+d = "4"
+min = 1.0
+max = 16.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Extra samples where fog history is missing (fast camera motion)."
+adv = true
+
+[[s]]
+k = "r.VolumetricFog.TemporalReprojection"
+c = "atmosphere"
+l = "Fog temporal reprojection"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "binary"
+desc = "Smooths fog over frames. Keep on; off flickers."
+adv = true
+
+[[s]]
+k = "r.Fog"
+c = "atmosphere"
+l = "Height fog"
+t = "bool"
+d = "1"
+p = 1
+q = 3
+ev = "binary+community"
+desc = "Exponential height fog. Off removes distance haze completely, which looks unnatural and helps little."
+warn = "Some servers treat fog removal as an unfair advantage."
+
+[[s]]
+k = "r.LightShaftQuality"
+c = "atmosphere"
+l = "Light shafts"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "ue"
+desc = "Screen-space sun shafts (bloom-style god rays). The menu's Light Shafts option."
+
+[[s]]
+k = "r.LightShaftDownSampleFactor"
+c = "atmosphere"
+l = "Light shaft downsample"
+t = "int"
+d = "2"
+min = 1.0
+max = 8.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue+community"
+desc = "Resolution divider for light shafts. Higher is cheaper."
+adv = true
+
+[[s]]
+k = "r.SkyAtmosphere"
+c = "atmosphere"
+l = "Sky atmosphere"
+t = "bool"
+d = "1"
+p = 1
+q = 3
+ev = "binary"
+desc = "Physically based sky and aerial perspective. Leave on; the sky breaks without it."
+adv = true
+
+[[s]]
+k = "r.SkyAtmosphere.SampleCountMax"
+c = "atmosphere"
+l = "Sky atmosphere samples"
+t = "float"
+d = "32"
+min = 2.0
+max = 64.0
+step = 2.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Maximum ray-march samples for the sky. Lower is cheaper."
+adv = true
+
+[[s]]
+k = "r.SkyAtmosphere.FastSkyLUT"
+c = "atmosphere"
+l = "Fast sky lookup"
+t = "bool"
+d = "1"
+p = 1
+q = 0
+ev = "ue"
+desc = "Uses a precomputed sky lookup table. Keep on."
+adv = true
+
+# ------------------------------------------------------------------ water
+[[s]]
+k = "r.Water.SingleLayer.Reflection"
+c = "water"
+l = "Water reflections"
+t = "enum"
+d = "1"
+o = [["0", "Off"], ["1", "Same as scene"], ["2", "Captures and sky only"], ["3", "Screen-space only"]]
+p = 2
+q = 2
+ev = "binary+community"
+desc = "Reflection technique for water. Big lakes and beaches are expensive with full reflections; 2 is a cheap, decent look."
+
+[[s]]
+k = "r.Water.SingleLayer.RefractionDownsampleFactor"
+c = "water"
+l = "Water refraction downsample"
+t = "int"
+d = "1"
+min = 1.0
+max = 4.0
+step = 1.0
+p = 1
+q = 1
+ev = "binary"
+desc = "Resolution divider for the view through the water surface. 2 is cheaper and rarely noticed."
+
+[[s]]
+k = "r.Water.SingleLayer.DistanceFieldShadow"
+c = "water"
+l = "Water distance-field shadows"
+t = "bool"
+p = 1
+q = 1
+ev = "binary"
+desc = "Distance-field shadows on water surfaces."
+adv = true
+
+[[s]]
+k = "r.Water.EnableUnderwaterPostProcess"
+c = "water"
+l = "Underwater post-process"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "binary"
+desc = "Underwater color, fog and distortion."
+adv = true
+
+[[s]]
+k = "r.RefractionQuality"
+c = "water"
+l = "Refraction quality"
+t = "int"
+d = "2"
+min = 0.0
+max = 3.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Quality of refraction through water, glass and heat haze. 0 disables refraction."
+
+# ------------------------------------------------------------------ effects
+[[s]]
+k = "r.EmitterSpawnRateScale"
+c = "effects"
+l = "Particle spawn rate"
+t = "float"
+d = "1"
+min = 0.0
+max = 1.0
+step = 0.05
+p = 2
+q = 2
+ev = "ue"
+desc = "Scales particles spawned by legacy emitters. 0.5 halves smoke, sparks and dust."
+
+[[s]]
+k = "r.ParticleLightQuality"
+c = "effects"
+l = "Particle lights"
+t = "int"
+d = "2"
+min = 0.0
+max = 2.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue+community"
+desc = "Lights attached to particles (fire sparks, magic). 0 disables them."
+
+[[s]]
+k = "fx.NiagaraGlobalSystemCountScale"
+c = "effects"
+l = "Niagara effect count scale"
+t = "float"
+d = "1"
+min = 0.1
+max = 2.0
+step = 0.05
+p = 2
+q = 1
+ev = "binary"
+desc = "Scales how many Niagara effect systems may run at once. Lower helps in busy bases with many fires and machines."
+adv = true
+
+[[s]]
+k = "r.TranslucencyLightingVolumeDim"
+c = "effects"
+l = "Translucency lighting volume"
+t = "int"
+d = "64"
+min = 16.0
+max = 128.0
+step = 8.0
+p = 1
+v = 1
+q = 1
+ev = "ue"
+desc = "Resolution of the volume that lights smoke and translucent surfaces."
+adv = true
+
+[[s]]
+k = "r.SeparateTranslucency"
+c = "effects"
+l = "Separate translucency"
+t = "bool"
+d = "1"
+p = 1
+q = 1
+ev = "ue+community"
+desc = "Renders translucent effects in a separate pass (needed for correct depth of field)."
+adv = true
+
+# ------------------------------------------------------------------ post-processing
+[[s]]
+k = "r.BloomQuality"
+c = "post"
+l = "Bloom quality"
+t = "int"
+d = "5"
+min = 0.0
+max = 5.0
+step = 1.0
+p = 1
+q = 2
+ev = "ue+community"
+desc = "Glow around bright light. 0 disables bloom; 3 is cheap and looks nearly identical to 5."
+
+[[s]]
+k = "r.MotionBlurQuality"
+c = "post"
+l = "Motion blur quality"
+t = "int"
+d = "4"
+min = 0.0
+max = 4.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue+community"
+desc = "0 disables motion blur. Many players prefer it off for clarity."
+
+[[s]]
+k = "r.MotionBlur.Max"
+c = "post"
+l = "Motion blur amount"
+t = "float"
+min = 0.0
+max = 10.0
+step = 0.5
+p = 0
+q = 1
+ev = "ue+community"
+desc = "Maximum blur length as a percent of the screen. 0 removes motion blur."
+adv = true
+
+[[s]]
+k = "r.DepthOfFieldQuality"
+c = "post"
+l = "Depth of field"
+t = "int"
+d = "2"
+min = 0.0
+max = 4.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue+community"
+desc = "Background blur in menus, photo mode and cinematics. 0 disables it."
+
+[[s]]
+k = "r.LensFlareQuality"
+c = "post"
+l = "Lens flares"
+t = "int"
+d = "2"
+min = 0.0
+max = 3.0
+step = 1.0
+p = 0
+q = 1
+ev = "ue+community"
+desc = "Lens flares when looking near the sun. 0 disables them."
+
+[[s]]
+k = "r.SceneColorFringeQuality"
+c = "post"
+l = "Chromatic aberration"
+t = "bool"
+d = "1"
+p = 0
+q = 1
+ev = "ue+community"
+desc = "Color fringing at screen edges. Off gives a cleaner image."
+
+[[s]]
+k = "r.Tonemapper.GrainQuantization"
+c = "post"
+l = "Grain quantization"
+t = "bool"
+d = "1"
+p = 0
+q = 0
+ev = "ue+community"
+desc = "Tiny noise that hides color banding in the sky. Off can show banding; no performance effect."
+adv = true
+
+[[s]]
+k = "r.Tonemapper.Quality"
+c = "post"
+l = "Tonemapper quality"
+t = "int"
+d = "5"
+min = 0.0
+max = 5.0
+step = 1.0
+p = 0
+q = 1
+ev = "ue"
+desc = "Feature level of the final tonemapping pass (vignette, grain, sharpen support)."
+adv = true
+
+[[s]]
+k = "r.EyeAdaptationQuality"
+c = "post"
+l = "Auto exposure quality"
+t = "int"
+d = "2"
+min = 0.0
+max = 3.0
+step = 1.0
+p = 0
+q = 2
+ev = "ue"
+desc = "Quality of automatic exposure (eye adaptation when entering caves or looking at the sky). 0 disables it, which can leave scenes too dark or bright."
+adv = true
+
+# ------------------------------------------------------------------ ARK-specific
+[[s]]
+k = "ark.VertexCountScaling"
+c = "ark"
+l = "Vertex-count scaler"
+t = "bool"
+p = 1
+q = 2
+ev = "asa"
+desc = "ASA's own runtime controller that adjusts view distance and foliage LOD distance to keep the vertex count near a target. On gives steadier performance at variable detail."
+
+[[s]]
+k = "ark.DesiredVertexCount"
+c = "ark"
+l = "Vertex budget (thousands)"
+t = "int"
+min = 500.0
+max = 50000.0
+step = 250.0
+p = 3
+q = 2
+ev = "asa"
+desc = "Target vertices, in thousands, for the vertex-count scaler. Lower = it pulls view distance and foliage LOD in harder."
+
+[[s]]
+k = "ark.VC_ViewDistanceModulation"
+c = "ark"
+l = "Scaler view-distance range %"
+t = "float"
+min = 0.0
+max = 100.0
+step = 5.0
+p = 1
+q = 1
+ev = "asa"
+desc = "How far (as a percent of default) the vertex-count scaler may modulate r.ViewDistanceScale."
+adv = true
+
+[[s]]
+k = "ark.VC_LODDistanceModulation"
+c = "ark"
+l = "Scaler foliage-LOD range %"
+t = "float"
+min = 0.0
+max = 100.0
+step = 5.0
+p = 1
+q = 1
+ev = "asa"
+desc = "How far (as a percent of default) the vertex-count scaler may modulate foliage.LODDistanceScale."
+adv = true
+
+[[s]]
+k = "ark.VC_InterpTime"
+c = "ark"
+l = "Scaler reaction speed"
+t = "float"
+min = 0.0
+max = 10.0
+step = 0.1
+p = 0
+q = 0
+ev = "asa"
+desc = "Speed toward the target vertex count."
+adv = true
+
+[[s]]
+k = "ark.WorldSettingsViewDistanceMultiplier"
+c = "ark"
+l = "Map view-distance multiplier"
+t = "float"
+min = 0.25
+max = 3.0
+step = 0.05
+p = 2
+q = 2
+ev = "asa"
+desc = "ASA multiplier on the map's own view-distance settings."
+adv = true
+
+[[s]]
+k = "ark.WorldSettingsProxyDistanceMultiplier"
+c = "ark"
+l = "Map proxy-distance multiplier"
+t = "float"
+min = 0.25
+max = 3.0
+step = 0.05
+p = 2
+q = 1
+ev = "asa"
+desc = "ASA multiplier on the distance where distant proxy meshes (HLOD) take over."
+adv = true
+
+[[s]]
+k = "ark.NumMapParticlesToActivatePerFrame"
+c = "ark"
+l = "Map effects activated per frame"
+t = "int"
+min = 1.0
+max = 100.0
+step = 1.0
+p = 1
+q = 0
+ev = "asa"
+desc = "How many map effect systems switch on per frame while an area streams in. Lower spreads the hitch out."
+adv = true
+
+[[s]]
+k = "ark.settings.RateGPUMemory"
+c = "ark"
+l = "Force GPU memory rating"
+t = "enum"
+o = [["-1", "Auto (detect)"], ["0", "Low"], ["1", "Medium"], ["2", "High"]]
+p = 0
+v = 3
+q = 1
+ev = "asa"
+desc = "ASA rates your VRAM (Medium from 7.5 GB, High from 11.5 GB) and picks internal budgets from it. Values 0 and up force a rating. Forcing High on a 4 GB card will overflow it."
+note = "Rating numbers are inferred from the help text (\"forced rating if >= 0\"); confirm in game."
+adv = true
+
+[[s]]
+k = "ark.settings.GPUMemory.Cutoff1"
+c = "ark"
+l = "High memory rating cutoff (GB)"
+t = "float"
+d = "11.5"
+min = 2.0
+max = 32.0
+step = 0.5
+p = 0
+v = 2
+q = 0
+ev = "asa"
+desc = "VRAM needed for ASA's High memory rating."
+adv = true
+
+[[s]]
+k = "ark.settings.GPUMemory.Cutoff2"
+c = "ark"
+l = "Medium memory rating cutoff (GB)"
+t = "float"
+d = "7.5"
+min = 2.0
+max = 32.0
+step = 0.5
+p = 0
+v = 2
+q = 0
+ev = "asa"
+desc = "VRAM needed for ASA's Medium memory rating. Cards below it are rated Low."
+adv = true
+
+[[s]]
+k = "ark.GlobalSDFResolution.1Player"
+c = "ark"
+l = "Lumen distance-field resolution"
+t = "int"
+min = 64.0
+max = 256.0
+step = 16.0
+p = 2
+v = 2
+q = 1
+ev = "asa"
+desc = "Global distance field resolution ASA uses with Lumen in single-screen play. Lower saves VRAM and GPU time; GI gets coarser."
+adv = true
+
+[[s]]
+k = "ark.ScreenProbeRadianceProbeResolution.1Player"
+c = "ark"
+l = "Lumen radiance probe resolution"
+t = "int"
+min = 8.0
+max = 64.0
+step = 4.0
+p = 2
+q = 1
+ev = "asa"
+desc = "Lumen screen probe radiance resolution ASA uses in single-screen play."
+adv = true
+
+[[s]]
+k = "ark.DisableFluidSim"
+c = "ark"
+l = "Disable water fluid sim"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "Turns off the NinjaLive fluid simulation (ripples and wakes from players and creatures)."
+
+[[s]]
+k = "ark.EnableSnowManager"
+c = "ark"
+l = "Snow manager"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "ASA's snow system (deformation and accumulation). Off may save a little in snow biomes; exact effect unverified."
+adv = true
+
+[[s]]
+k = "ark.Camera.EnableCameraEffects"
+c = "ark"
+l = "Camera effects"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "Camera effects such as shakes and overlays. Off bypasses them completely."
+adv = true
+
+[[s]]
+k = "ark.enable_anim_optimization"
+c = "ark"
+l = "Animation optimization"
+t = "bool"
+p = 2
+q = 1
+ev = "asa"
+desc = "ASA's animation optimization for creatures (fewer bone updates far away). On saves CPU in big tame bases."
+
+[[s]]
+k = "ark.smooth_anim_optimization"
+c = "ark"
+l = "Smooth animation optimization"
+t = "bool"
+p = 0
+q = 1
+ev = "asa"
+desc = "Smooths creatures affected by the animation optimization."
+adv = true
+
+[[s]]
+k = "ark.DinoIdleFidgetAnimationsEnabled"
+c = "ark"
+l = "Creature idle fidgets"
+t = "bool"
+p = 1
+q = 1
+ev = "asa"
+desc = "Idle fidget animations for creatures. Off saves a little CPU with many tames."
+adv = true
+
+[[s]]
+k = "ark.DinoIKPerFrameTarget"
+c = "ark"
+l = "Creature IK per frame"
+t = "int"
+min = 1.0
+max = 200.0
+step = 1.0
+p = 2
+q = 1
+ev = "asa"
+desc = "Target number of creature foot-placement (IK) updates per frame. Lower saves CPU; feet may float on slopes."
+adv = true
+
+[[s]]
+k = "ark.MaxActiveDestroyedMeshGeoCollectionCount"
+c = "ark"
+l = "Max active destruction debris"
+t = "int"
+min = 0.0
+max = 200.0
+step = 1.0
+p = 2
+q = 1
+ev = "asa"
+desc = "Caps destruction debris pieces alive at once (trees, rocks, structures)."
+adv = true
+
+[[s]]
+k = "ark.MaxDestroyedMeshGeoCollectionsPerFrame"
+c = "ark"
+l = "Destruction debris per frame"
+t = "int"
+min = 0.0
+max = 50.0
+step = 1.0
+p = 1
+q = 0
+ev = "asa"
+desc = "Caps how many destruction debris sets spawn per frame (spreads the hitch)."
+adv = true
+
+[[s]]
+k = "ark.SuppressStreamingPauseMovieInGameplay"
+c = "ark"
+l = "No loading movie while streaming"
+t = "bool"
+p = 0
+q = 0
+ev = "asa"
+desc = "Avoids the loading screen popping up during in-game streaming pauses (teleports, fast flying)."
+adv = true
+
+[[s]]
+k = "ark.Console.3DPreviewsRenderingPercentage"
+c = "ark"
+l = "3D preview render scale %"
+t = "int"
+min = 25.0
+max = 100.0
+step = 5.0
+p = 1
+q = 0
+ev = "asa"
+desc = "Render scale of 3D previews in inventory and menus (not character creation)."
+adv = true
+
+[[s]]
+k = "ark.RVTHeightPreload"
+c = "ark"
+l = "Terrain height preload"
+t = "bool"
+p = 1
+v = 1
+q = 1
+ev = "asa"
+desc = "Keeps the finest terrain height virtual-texture pages loaded around the camera, so ground clutter doesn't float or flicker."
+adv = true
+
+[[s]]
+k = "ark.NoAsyncAssetLoading"
+c = "ark"
+l = "Synchronous asset loading"
+t = "bool"
+d = "0"
+p = 3
+q = 0
+ev = "asa"
+desc = "Forces every asset request to load synchronously. A debugging switch: it causes heavy hitching."
+warn = "Never enable for normal play."
+adv = true
+
+# ------------------------------------------------------------------ engine & threading
+[[s]]
+k = "r.ShaderPipelineCache.Enabled"
+c = "performance"
+l = "Shader pipeline cache"
+t = "bool"
+d = "1"
+p = 2
+q = 0
+ev = "ue"
+desc = "Precompiles recorded shader pipelines to avoid stutter the first time effects appear. Keep on."
+startup = true
+adv = true
+
+[[s]]
+k = "r.PSOPrecaching"
+c = "performance"
+l = "PSO precaching"
+t = "bool"
+d = "1"
+p = 2
+q = 0
+ev = "ue"
+desc = "Compiles pipeline states ahead of first use. Off brings back first-time shader stutter."
+startup = true
+adv = true
+
+[[s]]
+k = "r.RDG.AsyncCompute"
+c = "performance"
+l = "Async compute (render graph)"
+t = "enum"
+o = [["0", "Off"], ["1", "On where marked"], ["2", "Force on"]]
+p = 1
+q = 0
+ev = "ue+community"
+desc = "Runs eligible passes on the async compute queue. Usually a small gain on RTX 30 and newer and RDNA2 and newer."
+adv = true
+
+[[s]]
+k = "r.D3D12.AllowAsyncCompute"
+c = "performance"
+l = "DX12 async compute"
+t = "bool"
+p = 1
+q = 0
+ev = "ue+community"
+desc = "Allows the DX12 backend to use async compute at all."
+startup = true
+adv = true
+
+[[s]]
+k = "r.GraphicsAdapter"
+c = "performance"
+l = "GPU selection"
+t = "int"
+d = "-1"
+min = -2.0
+max = 4.0
+step = 1.0
+p = 0
+q = 0
+ev = "ue"
+desc = "-1 = prefer a discrete GPU, -2 = prefer integrated, 0 and up = adapter index. Useful on hybrid laptops."
+startup = true
+adv = true
+
+[[s]]
+k = "s.AsyncLoadingTimeLimit"
+c = "performance"
+l = "Async loading time per frame (ms)"
+t = "float"
+d = "5"
+min = 1.0
+max = 20.0
+step = 0.5
+p = 1
+q = 0
+ev = "ue"
+desc = "Game-thread time per frame for finishing loaded assets. Higher loads areas faster with more hitches; lower is smoother but slower to fill in."
+adv = true
+
+[[s]]
+k = "s.LevelStreamingComponentsRegistrationGranularity"
+c = "performance"
+l = "Level streaming granularity"
+t = "int"
+d = "10"
+min = 1.0
+max = 100.0
+step = 1.0
+p = 1
+q = 0
+ev = "ue"
+desc = "Components registered per step when a level streams in. Lower spreads the work (smoother) at the cost of slower pop-in."
+adv = true
+
+# ------------------------------------------------------------------ batch 2 (2026-12-05): TSR, Lumen detail, SSR/SSAO, VSM range, PSO cache, streaming
+
+[[s]]
+k = "r.ScreenPercentage"
+c = "display"
+l = "Render resolution (engine)"
+t = "float"
+d = "100"
+min = 25.0
+max = 200.0
+step = 1.0
+p = 3
+v = 1
+q = 3
+ev = "ue"
+desc = "Engine render resolution in percent of the output (100 = native). The upscaler (TSR, DLSS, FSR) brings it back to full size."
+note = "ASA's own resolution-scale setting (ScreenPercentage in GameUserSettings.ini) and the DLSS/FSR mode usually decide this; use one or the other, not both."
+
+[[s]]
+k = "r.TSR.History.ScreenPercentage"
+c = "display"
+l = "TSR history resolution"
+t = "int"
+d = "100"
+min = 100.0
+max = 200.0
+step = 25.0
+p = 2
+v = 1
+q = 2
+ev = "ue"
+desc = "Resolution of TSR's accumulated history, in percent of the output. 200 keeps finer detail in motion (UE uses it at Epic anti-aliasing) at a GPU and VRAM cost."
+note = "Only matters with TSR (r.AntiAliasingMethod 4), not with DLSS or FSR."
+adv = true
+
+[[s]]
+k = "r.TSR.History.UpdateQuality"
+c = "display"
+l = "TSR history update quality"
+t = "enum"
+d = "3"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"]]
+p = 2
+q = 2
+ev = "ue"
+desc = "How carefully TSR updates its history each frame. Lower is cheaper but ghosts and smears more on moving dinos and foliage."
+adv = true
+
+[[s]]
+k = "r.TSR.ShadingRejection.Flickering"
+c = "display"
+l = "TSR anti-flicker"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "ue"
+desc = "Detects shading that flickers between frames (thin grass, fences, power lines) and stabilises it. Costs little; turning it off can make foliage shimmer."
+adv = true
+
+[[s]]
+k = "r.TSR.ThinGeometryDetection"
+c = "display"
+l = "TSR thin-geometry detection"
+t = "bool"
+d = "0"
+p = 1
+q = 2
+ev = "ue"
+desc = "Keeps thin geometry such as grass blades, branches and ropes from fading out under TSR. Helps ARK's foliage at a small cost."
+adv = true
+
+[[s]]
+k = "r.TemporalAA.Quality"
+c = "display"
+l = "TAA quality"
+t = "enum"
+d = "2"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"]]
+p = 1
+q = 2
+ev = "ue"
+desc = "Quality of classic temporal anti-aliasing (r.AntiAliasingMethod 2)."
+adv = true
+
+[[s]]
+k = "r.MipMapLODBias"
+c = "textures"
+l = "Texture mip bias"
+t = "float"
+d = "0"
+min = -2.0
+max = 4.0
+step = 0.5
+p = 1
+v = 1
+q = 3
+ev = "ue"
+desc = "Shifts which texture mip level is sampled. Positive values use smaller mips (blurrier, less VRAM bandwidth); negative values sharpen at the risk of shimmer."
+warn = "Above 1, textures get visibly blurry. Prefer lowering texture quality or the streaming pool on 4 GB cards."
+adv = true
+
+[[s]]
+k = "r.Lumen.ScreenProbeGather.ScreenTraces"
+c = "lighting"
+l = "Lumen GI screen traces"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "ue"
+desc = "Lumen first traces GI rays against the screen (cheap and detailed) before falling back to the scene representation. Turning it off removes contact detail and saves a little."
+adv = true
+
+[[s]]
+k = "r.Lumen.Reflections.ScreenTraces"
+c = "reflections"
+l = "Lumen reflection screen traces"
+t = "bool"
+d = "1"
+p = 1
+q = 2
+ev = "ue"
+desc = "Lumen reflections trace against the screen first, which gives sharp, accurate reflections of what is visible. Off is slightly cheaper but reflections look flatter."
+adv = true
+
+[[s]]
+k = "r.LumenScene.Radiosity"
+c = "lighting"
+l = "Lumen multi-bounce light"
+t = "bool"
+d = "1"
+p = 2
+q = 2
+ev = "ue"
+desc = "Lets light bounce more than once in Lumen's scene (bounced light inside bases and caves). Off is cheaper, and interiors get darker."
+adv = true
+
+[[s]]
+k = "r.Lumen.SampleFog"
+c = "lighting"
+l = "Lumen samples fog"
+t = "bool"
+d = "0"
+p = 1
+q = 1
+ev = "ue"
+desc = "Lets Lumen account for height fog in GI rays. Mostly a subtle look change."
+adv = true
+
+[[s]]
+k = "r.LumenScene.GlobalSDF.Resolution"
+c = "lighting"
+l = "Lumen global distance field resolution"
+t = "int"
+d = "252"
+min = 128.0
+max = 512.0
+step = 4.0
+p = 2
+v = 2
+q = 2
+ev = "ue"
+desc = "Resolution of the global distance field Lumen traces at mid range. Lower is cheaper and uses less VRAM; GI gets blobbier."
+note = "ASA overrides this for split-screen with ark.GlobalSDFResolution.*."
+adv = true
+
+[[s]]
+k = "r.LumenScene.SurfaceCache.CardTexelDensityScale"
+c = "lighting"
+l = "Lumen surface cache density"
+t = "int"
+d = "100"
+min = 25.0
+max = 200.0
+step = 25.0
+p = 2
+v = 2
+q = 1
+ev = "ue"
+desc = "How much detail Lumen's surface cache captures per object. Lower saves GPU time and VRAM; bounced light gets less accurate."
+adv = true
+
+[[s]]
+k = "r.LumenScene.SurfaceCache.AtlasSize"
+c = "lighting"
+l = "Lumen surface cache atlas size"
+t = "enum"
+d = "4096"
+o = [["2048", "2048"], ["4096", "4096"]]
+p = 1
+v = 2
+q = 1
+ev = "ue"
+desc = "Size of the texture atlas that holds Lumen's surface cache. Smaller saves VRAM; too small and distant surfaces lose bounced light."
+adv = true
+startup = true
+
+[[s]]
+k = "r.LumenScene.DirectLighting.MaxLightsPerTile"
+c = "lighting"
+l = "Lumen lights per tile"
+t = "int"
+d = "8"
+min = 1.0
+max = 16.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue"
+desc = "How many lights Lumen evaluates per tile of its scene. Bases with many torches and lamps cost more; lower caps that cost."
+adv = true
+
+[[s]]
+k = "r.Lumen.ScreenProbeGather.MaxRayIntensity"
+c = "lighting"
+l = "Lumen firefly clamp"
+t = "float"
+min = 1.0
+max = 100.0
+step = 1.0
+p = 0
+q = 1
+ev = "ue"
+desc = "Clamps very bright GI samples to cut 'fireflies' (sparkling noise). Lower is cleaner but dims bright bounce light."
+adv = true
+
+[[s]]
+k = "r.AmbientOcclusion.Method"
+c = "lighting"
+l = "Screen-space AO method"
+t = "enum"
+d = "0"
+o = [["0", "SSAO"], ["1", "GTAO (better, costlier)"]]
+p = 1
+q = 1
+ev = "ue"
+desc = "Which screen-space ambient occlusion technique runs when SSAO is used (Lumen's own short-range AO replaces it while Lumen GI is on)."
+adv = true
+
+[[s]]
+k = "r.AmbientOcclusionRadiusScale"
+c = "lighting"
+l = "SSAO radius"
+t = "float"
+d = "1"
+min = 0.1
+max = 3.0
+step = 0.1
+p = 1
+q = 1
+ev = "ue"
+desc = "Size of the area screen-space AO darkens around objects. Smaller is cheaper and subtler."
+adv = true
+
+[[s]]
+k = "r.AmbientOcclusionMipLevelFactor"
+c = "lighting"
+l = "SSAO mip factor"
+t = "float"
+d = "0.5"
+min = 0.1
+max = 1.5
+step = 0.1
+p = 1
+q = 1
+ev = "ue"
+desc = "Higher samples smaller depth mips: cheaper, softer AO."
+adv = true
+
+[[s]]
+k = "r.SSR.HalfResSceneColor"
+c = "reflections"
+l = "SSR half-res input"
+t = "bool"
+d = "0"
+p = 1
+q = 1
+ev = "ue"
+desc = "Screen-space reflections read a half-resolution copy of the scene. Cheaper; reflections get slightly blurrier."
+adv = true
+
+[[s]]
+k = "r.SSR.Temporal"
+c = "reflections"
+l = "SSR temporal filter"
+t = "bool"
+d = "0"
+p = 1
+q = 1
+ev = "ue"
+desc = "Smooths screen-space reflection noise over several frames. Cleaner water and wet surfaces, slight smearing in motion."
+adv = true
+
+[[s]]
+k = "r.SSR.MaxRoughness"
+c = "reflections"
+l = "SSR max roughness"
+t = "float"
+d = "-1"
+min = -1.0
+max = 1.0
+step = 0.05
+p = 1
+q = 1
+ev = "ue"
+desc = "Surfaces rougher than this get no screen-space reflection. Lower is cheaper. -1 uses the map's own setting."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.Clipmap.LastLevel"
+c = "shadows"
+l = "Sun shadow range (VSM)"
+t = "int"
+d = "22"
+min = 16.0
+max = 24.0
+step = 1.0
+p = 2
+v = 1
+q = 2
+ev = "ue"
+desc = "Farthest virtual-shadow-map clipmap level for the sun. Each step down halves how far sun shadows reach, which saves GPU time and page memory."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.SMRT.SamplesPerRayLocal"
+c = "shadows"
+l = "Soft shadow samples (lamps)"
+t = "int"
+d = "2"
+min = 0.0
+max = 8.0
+step = 1.0
+p = 1
+q = 1
+ev = "ue"
+desc = "Samples per ray for soft shadows from local lights (torches, lamps). Lower is cheaper and grainier; 0 gives hard shadows."
+adv = true
+
+[[s]]
+k = "r.Shadow.Virtual.SMRT.AdaptiveRayCount"
+c = "shadows"
+l = "Adaptive soft-shadow rays"
+t = "bool"
+d = "1"
+p = 1
+q = 0
+ev = "ue"
+desc = "Uses fewer shadow rays where a pixel is clearly fully lit or fully shadowed. Saves time at no visible cost; keep on."
+adv = true
+
+[[s]]
+k = "r.Shadow.MaxCSMResolution"
+c = "shadows"
+l = "Cascaded shadow resolution"
+t = "enum"
+d = "2048"
+o = [["512", "512"], ["1024", "1024"], ["2048", "2048"], ["4096", "4096"]]
+p = 2
+v = 1
+q = 2
+ev = "ue"
+desc = "Resolution of classic cascaded sun shadows, used when virtual shadow maps are off (lowest shadow settings)."
+adv = true
+
+[[s]]
+k = "r.Shadow.CSM.TransitionScale"
+c = "shadows"
+l = "Shadow cascade blend"
+t = "float"
+d = "1"
+min = 0.0
+max = 2.0
+step = 0.1
+p = 0
+q = 1
+ev = "ue"
+desc = "Width of the blend between classic shadow cascades. 0 is a hard (cheapest) switch, 2 a wide, smooth blend."
+adv = true
+
+[[s]]
+k = "r.Streaming.DropMips"
+c = "textures"
+l = "Drop unused mips"
+t = "enum"
+d = "0"
+o = [["0", "Keep cached mips"], ["1", "Drop cached mips"], ["2", "Drop cached and hidden mips"]]
+p = 1
+v = 2
+q = 1
+ev = "ue"
+desc = "Lets the streamer drop cached texture mips it is not using. Frees VRAM on small cards at the cost of more re-streaming when you turn around."
+adv = true
+
+[[s]]
+k = "r.ForceLOD"
+c = "geometry"
+l = "Force mesh LOD"
+t = "int"
+d = "-1"
+min = -1.0
+max = 5.0
+step = 1.0
+p = 2
+q = 3
+ev = "ue"
+desc = "Forces every static mesh to a fixed level of detail (-1 = automatic). A testing tool: 1 or 2 makes non-Nanite meshes blockier everywhere."
+warn = "Debugging switch. Leave at -1 for play."
+adv = true
+
+[[s]]
+k = "fx.Niagara.QualityLevel"
+c = "effects"
+l = "Niagara effects quality"
+t = "enum"
+o = [["0", "Low"], ["1", "Medium"], ["2", "High"], ["3", "Epic"], ["4", "Cinematic"]]
+p = 2
+q = 2
+ev = "ue"
+desc = "Quality level for Niagara particle effects (fire, smoke, impacts, weather). Normally follows the menu's Effects setting."
+adv = true
+
+[[s]]
+k = "r.PSOPrecache.ProxyCreationStrategy"
+c = "performance"
+l = "Shader-not-ready strategy"
+t = "enum"
+d = "0"
+o = [["0", "Draw anyway (may hitch)"], ["1", "Skip until ready"], ["2", "Default material until ready"]]
+p = 0
+q = 1
+ev = "ue"
+desc = "What the engine does with an object whose shaders are still compiling. Delaying or using a default material avoids a compile hitch, at the cost of objects popping in a moment late."
+note = "Can reduce first-time stutter in new areas."
+adv = true
+
+[[s]]
+k = "r.PSOPrecache.Mode"
+c = "performance"
+l = "PSO precache mode"
+t = "enum"
+d = "0"
+o = [["0", "Full PSO precache"], ["1", "Preload shaders only"]]
+p = 0
+q = 0
+ev = "ue"
+desc = "Whether the engine precompiles full pipeline states or only preloads shaders. Full precache gives the least stutter."
+adv = true
+startup = true
+
+[[s]]
+k = "r.ShaderPipelineCache.BatchSize"
+c = "performance"
+l = "Pipeline cache batch (foreground)"
+t = "int"
+d = "50"
+min = 1.0
+max = 500.0
+step = 1.0
+p = 1
+q = 0
+ev = "ue"
+desc = "How many cached pipelines are compiled per frame while the cache warms up in a loading screen. Higher finishes sooner."
+adv = true
+
+[[s]]
+k = "r.ShaderPipelineCache.BackgroundBatchSize"
+c = "performance"
+l = "Pipeline cache batch (background)"
+t = "int"
+d = "1"
+min = 1.0
+max = 50.0
+step = 1.0
+p = 1
+q = 0
+ev = "ue"
+desc = "How many cached pipelines are compiled per frame during play. Higher warms the cache sooner but can cause small hitches."
+adv = true
+
+[[s]]
+k = "gc.TimeBetweenPurgingPendingKillObjects"
+c = "performance"
+l = "Garbage collection interval"
+t = "float"
+d = "61.1"
+min = 10.0
+max = 300.0
+step = 1.0
+p = 1
+q = 0
+ev = "ue"
+desc = "Seconds between full garbage-collection passes. Longer means fewer GC hitches but more memory in use; shorter helps 16 GB systems."
+note = "A common ARK: Survival Evolved tweak. In ASA, measure it: the gain is usually small."
+adv = true
+
+[[s]]
+k = "s.UnregisterComponentsTimeLimit"
+c = "performance"
+l = "Streaming unregister time limit"
+t = "float"
+d = "1"
+min = 0.1
+max = 10.0
+step = 0.1
+p = 1
+q = 0
+ev = "ue"
+desc = "Milliseconds per frame allowed for unregistering components of areas streaming out. Lower reduces hitches when leaving an area."
+adv = true
+
+# ------------------------------------------------------------------ batch 3 (2026-12-05): FSR frame generation, from AMD's FSR Unreal plugin guide
+# Source: https://gpuopen.com/learn/ue-fsr/ (plugin 4.1.2, "Other configurations" table). All names verified in build 26821536.
+[[s]]
+k = "r.FidelityFX.FI.Enabled"
+c = "framerate"
+l = "FSR frame generation (engine switch)"
+t = "enum"
+o = [["1", "On"], ["0", "Off"]]
+d = "1"
+p = 0
+q = 1
+ev = "binary+docs"
+desc = "AMD's switch for FSR frame generation (default on). The game menu's frame-generation option normally controls it; set 0 here to rule frame generation out when a launch runs at half speed, or to stop it entirely."
+adv = true
+
+[[s]]
+k = "r.FidelityFX.FI.AllowAsyncWorkloads"
+c = "framerate"
+l = "FSR frame generation on async compute"
+t = "enum"
+o = [["1", "Async (default)"], ["0", "In step with the game"]]
+d = "1"
+p = 1
+q = 0
+ev = "binary+docs"
+desc = "Runs frame generation on an async compute queue. Under vkd3d-proton, switching to 0 can steady frame pacing if generated frames stutter; it costs a little fps."
+adv = true
+
+[[s]]
+k = "r.FidelityFX.FI.UIMode"
+c = "framerate"
+l = "FSR frame generation UI mode"
+t = "enum"
+o = [["0", "Redraw UI on both frames (default)"], ["1", "Copy UI from the real frame"]]
+d = "0"
+p = 0
+q = 1
+ev = "binary+docs"
+desc = "How the HUD is drawn on generated frames. Mode 1 can stop HUD text and crosshair from smearing during fast motion."
+adv = true
+
+[[s]]
+k = "r.FidelityFX.FI.OverrideSwapChainDX12"
+c = "framerate"
+l = "FSR frame pacing swap chain"
+t = "enum"
+o = [["1", "FSR swap chain (default)"], ["0", "Engine fallback"]]
+d = "1"
+p = 0
+q = 0
+ev = "binary+docs"
+desc = "1 uses FSR's own DX12 swap chain for frame pacing; 0 uses the engine's fallback. Read at startup only. Under Proton, 0 is a troubleshooting option if frame generation never starts or paces badly."
+warn = "Troubleshooting only; AMD notes it is incompatible with other frame interpolation (for example driver-level frame generation)."
+adv = true
+
+[[s]]
+k = "r.FidelityFX.FSR.AdjustMipBias"
+c = "display"
+l = "FSR texture mip bias"
+t = "enum"
+o = [["1", "On (default)"], ["0", "Off"]]
+d = "1"
+p = 0
+q = 1
+ev = "binary+docs"
+desc = "Sharpens textures to match the output resolution while FSR upscales. Turning it off saves a little texture bandwidth and VRAM at the cost of blurrier textures."
+adv = true

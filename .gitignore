@@ -1,0 +1,51 @@
+# --- Never commit user/game data (privacy: server IPs, passwords) ---
+*.ini
+!tools/**/*.ini
+!profiles/*.ini
+*.sav
+*.ark
+*.arkprofile
+*.arktribe
+Saved/
+*.log
+
+# --- Unreal / DevKit binaries and caches ---
+*.uasset
+*.umap
+*.uexp
+*.ubulk
+*.pak
+*.utoc
+*.ucas
+Binaries/
+Intermediate/
+DerivedDataCache/
+Build/
+
+# --- Extracted game content must never be committed (D-006) ---
+extracted/
+export/
+*.dds
+*.tga
+*.psk
+*.pskx
+*.fbx
+
+# --- Benchmark raw data that is too large (keep summaries; archive raw elsewhere) ---
+benchmarks/RESULTS/**/*.mp4
+benchmarks/RESULTS/**/*.etl
+benchmarks/RESULTS/**/*.nsys-rep
+
+# --- Tooling / OS ---
+target/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# --- Raw benchmark logs are local working data (summaries go into result records) ---
+benchmarks/RESULTS/raw/

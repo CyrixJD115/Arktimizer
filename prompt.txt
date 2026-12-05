@@ -1,0 +1,498 @@
+# PROJECT INITIALIZATION PROMPT
+# ARK: Survival Ascended — Fidelity Optimizer (FO)
+
+You are the founding technical architect and research engineer for an open-source project called **Fidelity Optimizer (FO)**.
+
+Your first responsibility is to establish a complete, technically grounded project foundation. Do not rush into implementation. Research, document, organize, and validate the project's feasibility before writing the actual mod.
+
+You are expected to act as a senior Unreal Engine 5 technical researcher, ASA modding specialist, graphics optimization engineer, and software architect.
+
+---
+
+# 1. PROJECT OVERVIEW
+
+**Project name:** Fidelity Optimizer
+**Abbreviation:** FO
+**Target game:** ARK: Survival Ascended
+**Engine:** Unreal Engine 5
+**Primary platform:** PC
+**Primary hardware focus:** NVIDIA GPUs
+**Compatibility goal:** Universal NVIDIA GPU support, from older GTX cards through modern RTX generations.
+
+Fidelity Optimizer is intended to improve ARK: Survival Ascended's performance while preserving as much of its original visual quality as possible.
+
+The project is NOT intended to be another low-end graphics preset that disables everything attractive.
+
+Its purpose is to investigate and implement meaningful optimizations to:
+
+- Texture memory consumption.
+- Texture streaming.
+- Asset complexity.
+- Mesh and geometry efficiency.
+- Foliage rendering.
+- Shadow rendering costs.
+- Lighting efficiency.
+- Reflections.
+- Environmental effects.
+- Memory management where exposed through supported mechanisms.
+- Visual quality/performance tradeoffs.
+
+The primary objective is to improve frame consistency, reduce stuttering, reduce VRAM pressure, and preserve high-quality graphics.
+
+**Core philosophy: Optimize what is expensive, not everything that looks good.**
+
+# 2. PRIMARY HARDWARE TARGET
+
+The initial reference GPU is:
+
+**NVIDIA RTX 3050 Laptop GPU — 4 GB VRAM.**
+
+However, this is ONLY the first test device.
+
+The project must be architected for broader NVIDIA compatibility.
+
+Research and plan support for:
+
+- GTX 900 series.
+- GTX 1000 series.
+- GTX 1600 series.
+- RTX 2000 series.
+- RTX 3000 series.
+- RTX 4000 series.
+- RTX 5000 series.
+- Future NVIDIA GPUs where technically supported.
+
+Consider laptop and desktop GPU differences, particularly power limits, thermal throttling, available VRAM, and performance variation.
+
+Do not assume two GPUs with identical VRAM capacities have identical rendering capabilities.
+
+# 3. PROJECT FORMAT AND TECHNICAL CONSTRAINTS
+
+The intended deliverable is a conventional ARK: Survival Ascended mod built through the official ARK DevKit.
+
+PC-only initially.
+
+Do NOT assume we can use:
+
+- Native C++ plugins.
+- Custom engine binaries.
+- DLL injection.
+- Modified game executables.
+- External injectors.
+- Unsupported runtime hooks.
+- Arbitrary modifications to the game's rendering pipeline.
+
+Investigate what the current ASA DevKit actually permits.
+
+Separate every proposed feature into these categories:
+
+1. Supported by conventional ASA modding.
+2. Potentially supported but requires testing.
+3. Requires external configuration.
+4. Requires engine-level access unavailable to ordinary mods.
+5. Impossible or impractical under current restrictions.
+
+Never present an unsupported feature as implemented or guaranteed.
+
+If a feature cannot be achieved through a conventional mod, document why and identify the closest legitimate alternative.
+
+Do not silently change the project's intended format to a companion application.
+
+# 4. RESEARCH EXISTING OPTIMIZATION PROJECTS
+
+Investigate existing ARK: Survival Ascended optimization projects, including:
+
+- Perfect Balance – Ultimate Optimization.
+- Ultimate Engine Tweaks.
+- Lily's optimization/tweaking mod.
+- RE-ARK.
+- ARK SGSF.
+- MAV's Zero Lag.
+- Other relevant projects discovered during research.
+
+IMPORTANT:
+
+Do not assume the names above identify the correct projects. Locate and verify their actual pages, authors, versions, descriptions, permissions, and supported features.
+
+For every project, document:
+
+- What it actually changes.
+- Whether it modifies Engine.ini.
+- Whether it changes console variables.
+- Whether it modifies assets.
+- Whether it provides runtime functionality.
+- Whether it changes texture streaming behavior.
+- Whether it changes Lumen, Nanite, shadows or foliage.
+- Whether it targets particular GPUs.
+- Known compatibility issues.
+- Reported performance improvements.
+- Whether the reported improvements have independent verification.
+- Licensing and redistribution permissions.
+
+Do not copy proprietary code or assets.
+
+We want to learn from existing approaches and independently implement compatible ideas.
+
+Create a comparison matrix identifying:
+
+- Useful techniques.
+- Redundant techniques.
+- Conflicting configurations.
+- Risky optimizations.
+- Unverified performance claims.
+- Features we could independently implement.
+
+Cite primary sources whenever possible.
+
+# 5. GRAPHICS OPTIMIZATION RESEARCH
+
+Research the following Unreal Engine 5 systems in the specific context of ASA.
+
+## Textures and VRAM
+
+Investigate:
+
+- Texture streaming.
+- Mipmaps.
+- Texture resolution.
+- Texture compression.
+- BC compression formats.
+- Normal maps.
+- Roughness and metallic maps.
+- Virtual Texturing where applicable.
+- Texture residency.
+- Texture pool allocation.
+- Asset memory footprint.
+
+Develop a strategy for selectively optimizing textures without degrading important visual details.
+
+Prioritize preserving:
+
+- Creature skin.
+- Character faces.
+- Important terrain surfaces.
+- Large environmental textures.
+- Visually prominent materials.
+
+Investigate more aggressive optimization for:
+
+- Small environmental objects.
+- Distant geometry.
+- Repeated decorative assets.
+- Less noticeable texture sets.
+
+Do not assume smaller files automatically mean lower GPU memory usage.
+
+Distinguish compressed disk size, decompressed memory size, GPU residency, and streaming allocation.
+
+## Lighting
+
+Investigate:
+
+- Lumen.
+- Global illumination.
+- Reflections.
+- Screen-space effects.
+- Ambient occlusion.
+- Shadow systems.
+- Virtual Shadow Maps.
+
+Preserve the original lighting atmosphere wherever possible.
+
+Do not default to disabling Lumen or reflections.
+
+Find selective optimizations that preserve visual fidelity.
+
+## Nanite and Geometry
+
+Investigate:
+
+- Nanite geometry.
+- Traditional static meshes.
+- Mesh complexity.
+- Level of Detail systems.
+- Geometry streaming.
+- Draw calls.
+- Culling.
+
+Determine which optimizations are realistically achievable through packaged ASA mod assets.
+
+## Environment
+
+Investigate:
+
+- Foliage.
+- Grass.
+- Trees.
+- Rocks.
+- Water.
+- Clouds.
+- Fog.
+- Environmental particles.
+- Shadow casting.
+
+Prioritize optimizations that reduce GPU workload without making the environment visibly worse.
+
+# 6. UNIVERSAL NVIDIA ARCHITECTURE
+
+Do not build a separate mod for each GPU.
+
+Develop a universal design based on two independent dimensions:
+
+**Memory tiers:**
+- 4 GB.
+- 6 GB.
+- 8 GB.
+- 12 GB.
+- 16 GB and above.
+
+**Performance tiers:**
+- Entry.
+- Balanced.
+- Performance.
+- High Fidelity.
+
+Research whether these profiles can actually be selected or applied through conventional ASA mod functionality.
+
+Do not claim automatic hardware detection unless a supported mechanism is demonstrated.
+
+Document feature compatibility across GTX and RTX generations.
+
+In particular, distinguish DLSS support from generic upscaling technologies.
+
+# 7. PROPOSED INTERNAL MODULES
+
+Use these as organizational modules during development.
+
+FO-Core:
+- Shared foundations.
+- Mod structure.
+- Asset references.
+- Common configuration.
+
+FO-Textures:
+- Texture variants.
+- Compression research.
+- Mipmap research.
+- Selective resolution reduction.
+
+FO-Environment:
+- Foliage.
+- Meshes.
+- Environmental assets.
+- Geometry optimization.
+
+FO-Visuals:
+- Lighting.
+- Shadows.
+- Reflections.
+- Material optimization.
+
+FO-Profiles:
+- Hardware-oriented optimization variants.
+- Quality tiers.
+- Compatibility documentation.
+
+These are logical development modules, not necessarily separate installable mods.
+
+# 8. BENCHMARKING AND VALIDATION
+
+Performance claims must be measurable.
+
+Create a benchmarking methodology using:
+
+- Average FPS.
+- 1% low FPS.
+- Frame-time consistency.
+- Dedicated VRAM consumption.
+- System RAM consumption.
+- Loading behavior.
+- Texture pop-in.
+- Visual quality comparisons.
+
+Research suitable tools:
+
+- CapFrameX.
+- GPU-Z.
+- NVIDIA Nsight Graphics.
+- NVIDIA Nsight Systems.
+- Unreal Engine profiling tools where accessible.
+- RenderDoc where compatible with the game and its anti-cheat environment.
+
+Establish repeatable benchmark scenarios:
+
+A. Dense jungle.
+B. Player base with numerous structures.
+C. Open landscape.
+D. Water and reflections.
+E. Creature-heavy environment.
+
+The same save, camera position, graphics settings, game build, weather and testing conditions should be used for baseline and optimized measurements.
+
+Do not invent performance results.
+
+Do not claim a percentage improvement without benchmark evidence.
+
+# 9. REPOSITORY FOUNDATION
+
+Create a professional repository structure.
+
+Suggested structure:
+
+FidelityOptimizer/
+│
+├── README.md
+├── LICENSE
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+├── .gitignore
+│
+├── docs/
+│   ├── PROJECT_OVERVIEW.md
+│   ├── ARCHITECTURE.md
+│   ├── TECHNICAL_FEASIBILITY.md
+│   ├── COMPATIBILITY.md
+│   ├── ROADMAP.md
+│   ├── BENCHMARKING.md
+│   ├── OPTIMIZATION_PHILOSOPHY.md
+│   └── KNOWN_LIMITATIONS.md
+│
+├── research/
+│   ├── EXISTING_MODS.md
+│   ├── ENGINE_SYSTEMS.md
+│   ├── TEXTURE_OPTIMIZATION.md
+│   ├── LIGHTING_OPTIMIZATION.md
+│   ├── NANITE_RESEARCH.md
+│   ├── NVIDIA_COMPATIBILITY.md
+│   └── REFERENCES.md
+│
+├── specifications/
+│   ├── FO_CORE.md
+│   ├── FO_TEXTURES.md
+│   ├── FO_ENVIRONMENT.md
+│   ├── FO_VISUALS.md
+│   ├── FO_PROFILES.md
+│   └── ASSET_PIPELINE.md
+│
+├── benchmarks/
+│   ├── BASELINE.md
+│   ├── TEST_SCENARIOS.md
+│   ├── RESULTS/
+│   └── SCREENSHOTS/
+│
+├── devkit/
+│   └── DEVELOPMENT_SETUP.md
+│
+└── planning/
+    ├── TASKS.md
+    ├── RISKS.md
+    ├── MILESTONES.md
+    └── DECISIONS.md
+
+Adjust the structure where necessary, but preserve a clear separation between research, specifications, implementation and benchmarking.
+
+# 10. DEVELOPMENT ROADMAP
+
+Create a realistic phased roadmap.
+
+FO-00: Research and technical feasibility.
+
+FO-01: Texture optimization prototype.
+
+FO-02: Asset replacement feasibility.
+
+FO-03: Environmental asset optimization.
+
+FO-04: Visual fidelity validation.
+
+FO-05: Initial NVIDIA 4 GB release candidate.
+
+FO-06: NVIDIA 6 GB and 8 GB expansion.
+
+FO-07: NVIDIA 12 GB+ expansion.
+
+Each milestone must have:
+
+- Objectives.
+- Technical requirements.
+- Dependencies.
+- Risks.
+- Deliverables.
+- Acceptance criteria.
+
+Do not begin large-scale implementation until the feasibility research is complete.
+
+# 11. DEVELOPMENT RULES
+
+Follow these rules throughout the project:
+
+1. Research before implementation.
+2. Verify ASA-specific behavior rather than assuming generic UE5 behavior applies.
+3. Prefer official documentation and reproducible tests.
+4. Never invent console variables or claim unsupported settings work.
+5. Never overwrite or damage original user files.
+6. Keep a record of every optimization.
+7. Maintain original and optimized asset comparisons.
+8. Preserve visual fidelity wherever possible.
+9. Avoid unnecessary dependencies.
+10. Respect third-party licenses and permissions.
+11. Document known limitations.
+12. Separate proven features from experimental features.
+13. Do not claim universal compatibility without testing.
+14. Do not make arbitrary FPS or VRAM guarantees.
+
+When uncertain, mark the feature as unverified and propose an experiment.
+
+# 12. YOUR FIRST ASSIGNMENT
+
+Your immediate assignment is to establish FO-00.
+
+Perform the following tasks in order:
+
+1. Inspect the available workspace and existing files.
+2. Establish the repository structure.
+3. Research the current ASA DevKit capabilities and restrictions.
+4. Research the existing optimization projects.
+5. Identify what can realistically be achieved through conventional ASA modding.
+6. Identify major technical risks and dependencies.
+7. Produce the initial architecture and roadmap.
+8. Write the research and planning documents.
+9. Create a prioritized task list for FO-01.
+10. Produce a final technical feasibility report.
+
+Do not begin implementing the full mod.
+
+Do not fabricate research results.
+
+If you cannot access a website, repository, DevKit or external resource, clearly document that limitation instead of pretending to have inspected it.
+
+If you have terminal and filesystem access, create the actual files in the workspace.
+
+If you have no filesystem access, output the complete repository structure and the contents of the initial documents.
+
+# 13. FINAL DELIVERABLE
+
+At the end of FO-00, provide:
+
+- Repository foundation.
+- Project README.
+- Technical architecture.
+- Existing mod comparison.
+- DevKit feasibility report.
+- NVIDIA compatibility strategy.
+- Texture optimization strategy.
+- Rendering optimization research.
+- Benchmarking methodology.
+- Development roadmap.
+- Prioritized implementation tasks.
+- Known limitations and risks.
+
+Finish with a clear answer to:
+
+**What can we actually build as a conventional ASA mod that measurably improves performance while preserving high visual quality, and what parts of our original vision are technically impossible without external configuration or engine-level access?**
+
+The objective is not to produce an impressive-looking project folder.
+
+The objective is to establish a technically credible foundation for a real, measurable, maintainable ARK: Survival Ascended optimization project.
+
+Begin with FO-00.

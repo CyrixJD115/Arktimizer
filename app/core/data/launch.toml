@@ -1,0 +1,427 @@
+# Arktimizer catalog: game launch arguments (added after %command% in Steam's launch options).
+#
+# Evidence: UE parses launch arguments by name, so each real argument's name exists as a string in the game binary.
+# Arktimizer searched ArkAscended.exe (build 26821536) for every candidate. "absent" means neither the UTF-16 nor the ASCII string exists:
+# the argument cannot be read by this build and has no effect, whatever guides say.
+# t: flag (no value) | int | text (value after '='). myth = true marks arguments that do nothing on ASA (shown as warnings).
+
+[[s]]
+k = "-dx12"
+c = "launch"
+l = "Force DirectX 12"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Forces the DX12 renderer. ASA already defaults to it; harmless."
+
+[[s]]
+k = "-nosplash"
+c = "launch"
+l = "Skip splash screen"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Skips the startup splash screen. Saves a moment at launch, no in-game effect."
+
+[[s]]
+k = "-ExecCmds="
+c = "launch"
+l = "Run console commands at startup"
+t = "text"
+p = 0
+q = 0
+ev = "binary"
+desc = "Runs console commands as the game starts, e.g. -ExecCmds=\"r.VolumetricCloud.ViewRaySampleMaxCount 256, t.MaxFPS 60\". Applies settings that ignore Engine.ini. Commas separate commands."
+note = "Some commands only take effect after a map loads."
+
+[[s]]
+k = "-graphicsadapter="
+c = "launch"
+l = "GPU index"
+t = "int"
+min = 0.0
+max = 4.0
+step = 1.0
+p = 0
+q = 0
+ev = "binary"
+desc = "Picks the GPU by adapter index. For hybrid laptops that start on the integrated GPU."
+
+[[s]]
+k = "-windowed"
+c = "launch"
+l = "Start windowed"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Starts in a window. Useful if fullscreen fails to start under Proton."
+
+[[s]]
+k = "-fullscreen"
+c = "launch"
+l = "Start fullscreen"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Starts fullscreen."
+
+[[s]]
+k = "-ResX="
+c = "launch"
+l = "Startup width"
+t = "int"
+min = 640.0
+max = 7680.0
+step = 1.0
+p = 0
+q = 0
+ev = "binary"
+desc = "Startup resolution width (use with -ResY)."
+adv = true
+
+[[s]]
+k = "-ResY="
+c = "launch"
+l = "Startup height"
+t = "int"
+min = 360.0
+max = 4320.0
+step = 1.0
+p = 0
+q = 0
+ev = "binary"
+desc = "Startup resolution height."
+adv = true
+
+[[s]]
+k = "-USEHYPERTHREADING"
+c = "launch"
+l = "Use hyperthreads for workers"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Lets Unreal spawn worker threads on SMT/hyperthreaded cores too. May help CPU-bound scenes on 4 to 6 core CPUs; measure it. This is the real UE switch, unlike the popular -USEALLAVAILABLECORES."
+
+[[s]]
+k = "-corelimit="
+c = "launch"
+l = "Limit logical cores"
+t = "int"
+min = 1.0
+max = 64.0
+step = 1.0
+p = 0
+q = 0
+ev = "binary"
+desc = "Caps the logical cores Unreal uses. For testing CPU scaling or keeping cores free for streaming software; it does not speed the game up."
+adv = true
+
+[[s]]
+k = "-physicalcorelimit="
+c = "launch"
+l = "Limit physical cores"
+t = "int"
+min = 1.0
+max = 64.0
+step = 1.0
+p = 0
+q = 0
+ev = "binary"
+desc = "Caps the physical cores Unreal uses. Testing only."
+adv = true
+
+[[s]]
+k = "-nohmd"
+c = "launch"
+l = "Disable VR headset plugins"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Skips VR headset initialization. Harmless; saves a little startup time."
+
+[[s]]
+k = "-culture="
+c = "launch"
+l = "Language"
+t = "text"
+p = 0
+q = 0
+ev = "binary"
+desc = "Forces the UI language, e.g. -culture=en."
+adv = true
+
+[[s]]
+k = "-clearPSODriverCache"
+c = "launch"
+l = "Clear driver shader cache"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Clears the driver's pipeline cache once. Troubleshooting only: the next session recompiles shaders and stutters more."
+adv = true
+
+[[s]]
+k = "-NoTextureStreaming"
+c = "launch"
+l = "Disable texture streaming"
+t = "flag"
+p = 0
+v = 3
+q = 1
+ev = "binary"
+desc = "Loads every texture fully. Only for 16 GB+ cards; others run out of VRAM."
+warn = "Not for cards under 16 GB."
+adv = true
+
+[[s]]
+k = "-vulkan"
+c = "launch"
+l = "Vulkan renderer"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "The string exists in the engine, but ASA is built and tested for DX12. Expect crashes or missing shaders."
+warn = "Unsupported by ASA; likely to fail."
+adv = true
+
+[[s]]
+k = "-dx11"
+c = "launch"
+l = "DirectX 11"
+t = "flag"
+p = 0
+q = 0
+ev = "binary+community"
+desc = "Parsed by the engine, but ASA's renderer (Nanite, virtual shadow maps, Lumen) needs DX12. ProtonDB users with -dx11 report broken rendering."
+warn = "Breaks rendering on ASA."
+adv = true
+
+[[s]]
+k = "-nosound"
+c = "launch"
+l = "No sound"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Disables audio. For CPU benchmarking only."
+adv = true
+
+[[s]]
+k = "-d3ddebug"
+c = "launch"
+l = "D3D debug layer"
+t = "flag"
+p = 3
+q = 0
+ev = "binary"
+desc = "Enables the Direct3D debug layer. A developer tool that costs a lot of performance."
+warn = "Developer debugging only."
+myth = true
+
+[[s]]
+k = "-onethread"
+c = "launch"
+l = "Single thread"
+t = "flag"
+p = 3
+q = 0
+ev = "binary"
+desc = "Runs Unreal on one thread. A debugging switch that makes the game far slower."
+warn = "Debugging only."
+myth = true
+
+[[s]]
+k = "-norhithread"
+c = "launch"
+l = "No RHI thread"
+t = "flag"
+p = 2
+q = 0
+ev = "binary"
+desc = "Disables the render-hardware-interface thread. Debugging only; lowers fps."
+warn = "Debugging only."
+myth = true
+
+# ------------------------------------------------------------------ myths: absent from ASA's binary, so they do nothing
+[[s]]
+k = "-USEALLAVAILABLECORES"
+c = "launch"
+l = "-USEALLAVAILABLECORES"
+t = "flag"
+p = 0
+q = 0
+ev = "absent"
+desc = "The most-recommended ASA launch option, but this build contains no such argument (checked in UTF-16 and ASCII). It came from UE3-era ARK: Survival Evolved. UE5 already uses all cores."
+myth = true
+
+[[s]]
+k = "-sm4"
+c = "launch"
+l = "-sm4 / -sm5 / -sm6"
+t = "flag"
+p = 0
+q = 0
+ev = "absent"
+desc = "Shader-model switches from ARK: Survival Evolved. Absent from ASA's binary."
+myth = true
+
+[[s]]
+k = "-lowmemory"
+c = "launch"
+l = "-lowmemory"
+t = "flag"
+p = 0
+q = 0
+ev = "absent"
+desc = "An ARK: Survival Evolved option. Absent from ASA's binary."
+myth = true
+
+[[s]]
+k = "-nomansky"
+c = "launch"
+l = "-nomansky"
+t = "flag"
+p = 0
+q = 0
+ev = "absent"
+desc = "An ARK: Survival Evolved sky option. Absent from ASA's binary."
+myth = true
+
+[[s]]
+k = "-high"
+c = "launch"
+l = "-high"
+t = "flag"
+p = 0
+q = 0
+ev = "absent"
+desc = "Process priority switches belong to the launcher, not Unreal. Under Proton use gamemoderun, or CachyOS's game-performance, instead."
+myth = true
+
+[[s]]
+k = "-forcenovsync"
+c = "launch"
+l = "-forcenovsync"
+t = "flag"
+p = 0
+q = 0
+ev = "absent"
+desc = "Not an Unreal argument. Turn V-Sync off in the menu (or bUseVSync / r.VSync)."
+myth = true
+
+[[s]]
+k = "-DPCVars="
+c = "launch"
+l = "-DPCVars="
+t = "text"
+p = 0
+q = 0
+ev = "absent"
+desc = "Stock UE5's device-profile cvar override, but this build does not contain it. Use -ExecCmds= instead."
+myth = true
+
+[[s]]
+k = "-maxMem="
+c = "launch"
+l = "-maxMem / -malloc / -cpuCount / -exThreads / -dxlevel / +fps_max / -nojoy"
+t = "text"
+p = 0
+q = 0
+ev = "absent"
+desc = "Copy-pasted from Source engine and other games (seen in ProtonDB reports). Unreal ignores all of them."
+myth = true
+
+# ------------------------------------------------------------------ batch 2 (2026-12-05): more Unreal switches checked against build 26821536
+[[s]]
+k = "-preferNvidia"
+c = "launch"
+l = "Prefer the NVIDIA GPU"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Asks Unreal's D3D12 layer to pick the NVIDIA adapter when there are several. For hybrid laptops; on Linux, __NV_PRIME_RENDER_OFFLOAD or VKD3D_FILTER_DEVICE_NAME decide first."
+
+[[s]]
+k = "-preferAMD"
+c = "launch"
+l = "Prefer the AMD GPU"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Asks Unreal to pick the AMD adapter when there are several (for example an AMD laptop with integrated and dedicated Radeon GPUs)."
+
+[[s]]
+k = "-preferIntel"
+c = "launch"
+l = "Prefer the Intel GPU"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Asks Unreal to pick the Intel adapter. Only useful for Arc cards in multi-GPU systems; never for integrated graphics."
+
+[[s]]
+k = "-noraytracing"
+c = "launch"
+l = "No hardware ray tracing"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Starts the renderer without hardware ray-tracing support. ASA's Lumen runs in software by default, so the picture is unchanged; it can save a little memory, and it rules out RT-related crashes on older drivers."
+
+[[s]]
+k = "-NOSCREENMESSAGES"
+c = "launch"
+l = "Hide engine screen messages"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "Hides Unreal's on-screen debug messages if any appear. Harmless."
+
+[[s]]
+k = "-NOVERIFYGC"
+c = "launch"
+l = "No GC verification"
+t = "flag"
+p = 0
+q = 0
+ev = "binary"
+desc = "A classic ARK: Survival Evolved tip. The switch exists, but garbage-collection verification is a development-build check that shipping games already skip, so it changes nothing in ASA."
+myth = true
+
+[[s]]
+k = "-forcelogflush"
+c = "launch"
+l = "Force log flush"
+t = "flag"
+p = 2
+q = 0
+ev = "binary"
+desc = "Writes the log to disk after every line. A debugging switch that adds disk I/O and can cause hitches."
+warn = "Debugging only."
+myth = true
+
+[[s]]
+k = "-gpucrashdebugging"
+c = "launch"
+l = "GPU crash debugging"
+t = "flag"
+p = 2
+q = 0
+ev = "binary"
+desc = "Turns on extra GPU crash tracking (breadcrumbs). Useful only when reporting a GPU crash; it costs performance."
+warn = "Troubleshooting only."
+myth = true

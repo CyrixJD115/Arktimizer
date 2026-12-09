@@ -10,11 +10,21 @@ use crate::gui::{App, Message, btn};
 pub fn view(app: &App) -> Element<'_, Message> {
     let line = app.launch.render();
     let nvidia = app.preset_hw.nvidia;
+    // Steam lines that differ from the builder (old pre-rename paths count as the same line: see old_paths).
+    let normalized = |o: &str| arktimizer_core::steam::LaunchLine::parse(&arktimizer_core::util::modernize_launch_options(o)).render();
+    let differing: Vec<(usize, &(String, String))> = app.steam_options.iter().enumerate().filter(|(_, (_, o))| normalized(o) != line).collect();
+    let exact = app.steam_options.iter().all(|(_, o)| arktimizer_core::steam::LaunchLine::parse(o).render() == line);
+    let in_steam: Element<'_, Message> = if !app.steam_options.is_empty() && exact {
+        chip_small("Matches Steam", GREEN)
+    } else {
+        column![].into()
+    };
 
     let output = container(
         column![
             row![
                 section("Your launch options", "Paste into Steam → ARK: Survival Ascended → Properties → General → Launch Options"),
+                in_steam,
                 btn("Copy", Some(Message::Copy(line.clone())), primary),
                 btn("Launch ARK", Some(Message::LaunchGame), secondary),
             ]
@@ -31,19 +41,19 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .width(Length::Fill)
     .style(card_hi);
 
-    let mut steam = column![section("Steam launch options now", "Read from Steam's localconfig.vdf (read-only)")].spacing(10);
+    let mut steam = column![section("Steam has different launch options", "Read from Steam's localconfig.vdf (read-only)")].spacing(10);
     if app.steam_options.is_empty() {
         steam = steam.push(text("No launch options found for ARK (it may never have been started from this Steam account).").size(13).color(MUTED));
     }
-    for (i, (id, o)) in app.steam_options.iter().enumerate() {
+    let accounts = app.steam_options.len();
+    for (i, (id, o)) in differing {
+        let account: Element<'_, Message> =
+            if accounts > 1 { text(format!("Steam account {id}")).size(12).color(FAINT).into() } else { column![].into() };
         steam = steam.push(
             row![
-                column![
-                    text(format!("Steam account {id}")).size(12).color(FAINT),
-                    text(if o.is_empty() { "(empty)".to_string() } else { o.clone() }).size(13).font(MONO),
-                ]
-                .spacing(3)
-                .width(Length::Fill),
+                column![account, text(if o.is_empty() { "(empty)".to_string() } else { o.clone() }).size(13).font(MONO)]
+                    .spacing(3)
+                    .width(Length::Fill),
                 btn("Load into builder", Some(Message::LoadSteam(i)), secondary),
             ]
             .spacing(10)
@@ -103,9 +113,15 @@ pub fn view(app: &App) -> Element<'_, Message> {
         );
     }
 
+    let show_steam = app.steam_options.is_empty() || app.steam_options.iter().any(|(_, o)| normalized(o) != line);
+    let middle: Element<'_, Message> = if show_steam {
+        row![card(steam).width(Length::FillPortion(3)), bench.width(Length::FillPortion(2))].spacing(18).into()
+    } else {
+        bench.into()
+    };
     column![
         output,
-        row![card(steam).width(Length::FillPortion(3)), bench.width(Length::FillPortion(2))].spacing(18),
+        middle,
         card(args),
         card(env),
         card(myths),
@@ -264,7 +280,7 @@ fn myth_warning(app: &App) -> Element<'_, Message> {
 /// line above into Steam moves them to the new paths.
 fn old_paths(app: &App) -> Element<'_, Message> {
     if app.steam_options.iter().any(|(_, o)| o.contains("fidelity-optimizer")) {
-        text("Your Steam launch options still use the old fidelity-optimizer folder. They keep working through a link; paste the line above into Steam when convenient to switch to the new arktimizer paths.")
+        text("Steam still uses the old fidelity-optimizer folder. It keeps working through a link; the line above has the new arktimizer paths, so paste it into Steam when convenient.")
             .size(12)
             .color(AMBER)
             .into()

@@ -46,6 +46,9 @@ pub enum Cmd {
         /// With --screenshot: scroll to the end of the page first
         #[arg(long)]
         scroll_end: bool,
+        /// With --screenshot: scroll this far down first, 0 (top) to 1 (end)
+        #[arg(long, value_name = "0..1")]
+        scroll: Option<f32>,
     },
     /// Show your GPU, VRAM, CPU, RAM and power state
     Detect,

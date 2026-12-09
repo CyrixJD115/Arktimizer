@@ -3,6 +3,22 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.x` = pre-release.
 
 
+## Unreleased: cleaner pages, Share up front (2026-12-09)
+
+- **Benchmark:** the selected run comes first, with **Share this run on GitHub** next to its title; its details fold behind
+  "Details", and the setup steps fold to one line once there are captures ("Show setup" opens them).
+- **Presets:** one panel for the selected preset with a single **Review & apply** (it used to have two apply buttons and a
+  separate preset dropdown); the 13 fine-tune areas sit in two columns with their descriptions on hover; the list of every key
+  a preset writes is behind "Show every setting it writes"; **Your presets** (with **Share on GitHub**) follows right after.
+  Tiles lose the "Menu base" and settings-count lines.
+- **Launch & Proton:** fixed: launch options from before the rename are loaded with the new arktimizer paths, so the line you
+  copy is current and the Frame generation page sees the wrapper. "Steam launch options now" only appears when Steam's line
+  differs from the builder's ("Matches Steam" otherwise), and the Steam account number only when there is more than one.
+- **Frame generation:** one row of 1x–10x buttons instead of a slider plus buttons; multipliers the method cannot do are greyed out.
+- **Overview:** the FSR and frame-generation notes are no longer repeated in the recommendation card (they stay in "What
+  Arktimizer sees"); shorter GPU score.
+- `arktimizer gui --scroll 0.5 --screenshot x.png` captures the middle of a page (developer aid).
+
 ## [0.2.0] - 2026-12-08
 
 ### releases on GitHub and Nexus Mods, sharing from the app (2026-12-08)

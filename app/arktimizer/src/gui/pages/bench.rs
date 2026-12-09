@@ -11,6 +11,32 @@ use crate::gui::widgets::{card, chip_small, section, stat};
 use crate::gui::{App, LogRow, Message, btn};
 
 pub fn view(app: &App) -> Element<'_, Message> {
+    if app.logs.is_empty() {
+        return column![
+            setup_card(app, true),
+            card(
+                column![
+                    text("No runs yet").size(16).font(BOLD),
+                    text(format!("Captures are saved to {}", mangohud::log_dir().display())).size(13).color(MUTED),
+                    btn("Open folder", Some(Message::Open(mangohud::log_dir())), ghost),
+                ]
+                .spacing(8),
+            ),
+        ]
+        .spacing(18)
+        .into();
+    }
+    let selected = app.selected_log.as_ref().and_then(|p| app.logs.iter().find(|l| &l.path == p)).or(app.logs.first());
+    let base = app.base_log.as_ref().and_then(|p| app.logs.iter().find(|l| &l.path == p));
+    let mut col = column![].spacing(18);
+    if let Some(sel) = selected {
+        col = col.push(detail(app, sel, base));
+    }
+    col.push(table(app, selected, base)).push(setup_card(app, app.bench_setup_open)).into()
+}
+
+/// How to capture, and the capture settings. Folds to one line once there are runs.
+fn setup_card(app: &App, open: bool) -> Element<'_, Message> {
     let installed = mangohud::mangohud_installed();
     let config_ok = mangohud::config_path().exists();
     let line = {
@@ -21,9 +47,39 @@ pub fn view(app: &App) -> Element<'_, Message> {
         l.render()
     };
     let secs = [30u32, 45, 60, 90, 120];
-    let setup = card(
+    let chips = row![
+        if installed { chip_small("MangoHud installed", GREEN) } else { chip_small("MangoHud missing: pacman -S mangohud", RED) },
+        if config_ok { chip_small("Arktimizer config written", GREEN) } else { chip_small("Arktimizer config not written yet", AMBER) },
+    ]
+    .spacing(8);
+    if !open {
+        let how = if app.bench_autostart > 0 {
+            format!("Captures start {} after ARK starts and run {} s", autostart_label(app.bench_autostart).to_lowercase(), app.bench_seconds)
+        } else {
+            format!("Left Shift + F2 in game starts a {} s capture", app.bench_seconds)
+        };
+        return card(
+            row![
+                section("Capture setup", how),
+                space::horizontal(),
+                chips,
+                btn("Show setup", Some(Message::BenchSetupOpen(true)), ghost),
+            ]
+            .spacing(12)
+            .align_y(Alignment::Center),
+        )
+        .into();
+    }
+    let hide: Element<'_, Message> =
+        if app.logs.is_empty() { space().into() } else { btn("Hide", Some(Message::BenchSetupOpen(false)), ghost).into() };
+    card(
         column![
-            section("How to benchmark", "Same spot, same time of day, same direction: only the settings should change between runs"),
+            row![
+                section("How to benchmark", "Same spot, same time of day, same direction: only the settings should change between runs"),
+                space::horizontal(),
+                hide,
+            ]
+            .align_y(Alignment::Center),
             row![
                 step_box("1", "Turn on logging", "Launch & Proton page → Arktimizer benchmark logging, then copy the line into Steam."),
                 step_box("2", "Go to your test spot", "A demanding, repeatable place: your base, a jungle, a lake at noon."),
@@ -32,7 +88,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
                 } else {
                     step_box("3", "Press Left Shift + F2", "MangoHud logs for the set time, then stops by itself.")
                 },
-                step_box("4", "Read the result here", "New runs appear below within a few seconds."),
+                step_box("4", "Read and share it here", "New runs appear above within seconds. Share this run sends it to the project."),
             ]
             .spacing(12),
             row![
@@ -54,8 +110,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
                 pick_list(secs.to_vec(), Some(app.bench_seconds), Message::BenchSeconds).text_size(13),
                 text("seconds").size(13).color(MUTED),
                 space::horizontal(),
-                if installed { chip_small("MangoHud installed", GREEN) } else { chip_small("MangoHud missing: pacman -S mangohud", RED) },
-                if config_ok { chip_small("Arktimizer config written", GREEN) } else { chip_small("Arktimizer config not written yet", AMBER) },
+                chips,
                 btn("Write config", Some(Message::WriteMangoConfig), secondary),
                 btn("Copy launch line", Some(Message::Copy(line)), ghost),
             ]
@@ -63,29 +118,8 @@ pub fn view(app: &App) -> Element<'_, Message> {
             .align_y(Alignment::Center),
         ]
         .spacing(16),
-    );
-
-    let mut col = column![setup].spacing(18);
-    if app.logs.is_empty() {
-        col = col.push(card(
-            column![
-                text("No runs yet").size(16).font(BOLD),
-                text(format!("Captures are saved to {}", mangohud::log_dir().display())).size(13).color(MUTED),
-                btn("Open folder", Some(Message::Open(mangohud::log_dir())), ghost),
-            ]
-            .spacing(8),
-        ));
-        return col.into();
-    }
-
-    let selected = app.selected_log.as_ref().and_then(|p| app.logs.iter().find(|l| &l.path == p)).or(app.logs.first());
-    let base = app.base_log.as_ref().and_then(|p| app.logs.iter().find(|l| &l.path == p));
-    if let Some(sel) = selected {
-        col = col.push(details(app, sel, base));
-        col = col.push(detail(app, sel, base));
-    }
-    col = col.push(table(app, selected, base));
-    col.into()
+    )
+    .into()
 }
 
 fn step_box<'a>(n: &'a str, title: &'a str, body: &'a str) -> Element<'a, Message> {
@@ -154,16 +188,21 @@ fn detail<'a>(app: &'a App, sel: &'a LogRow, base: Option<&'a LogRow>) -> Elemen
         verdict = verdict.push(text(msg).size(13).color(c));
         verdict = verdict.push(text("Repeat each run 3 times for a firm answer; the CLI's `bench compare` does the full statistics.").size(12).color(FAINT));
     }
-    let legend = row![
-        container(space().width(14).height(3)).style(fill(ACCENT, 1.0)),
-        text("this run").size(12).color(MUTED),
-        if bm.is_some() { container(space().width(14).height(3)).style(fill(AMBER, 1.0)) } else { container(space()) },
-        text(if bm.is_some() { "comparison run" } else { "" }).size(12).color(MUTED),
-    ]
-    .spacing(6)
-    .align_y(Alignment::Center);
-    card(
-        column![
+    // Chart legend, only needed when a comparison run is drawn too.
+    let legend: Element<'a, Message> = if bm.is_some() {
+        row![
+            container(space().width(14).height(3)).style(fill(ACCENT, 1.0)),
+            text("this run").size(12).color(MUTED),
+            container(space().width(14).height(3)).style(fill(AMBER, 1.0)),
+            text("comparison run").size(12).color(MUTED),
+        ]
+        .spacing(6)
+        .align_y(Alignment::Center)
+        .into()
+    } else {
+        space().into()
+    };
+    let mut body = column![
             row![
                 column![
                     text(format!("{} — {}", run_name(sel), short_settings(app, sel))).size(16).font(BOLD),
@@ -177,19 +216,26 @@ fn detail<'a>(app: &'a App, sel: &'a LogRow, base: Option<&'a LogRow>) -> Elemen
                 .spacing(2),
                 space::horizontal(),
                 legend,
-                btn("Share this run", Some(Message::Share(crate::gui::ShareWhat::Bench(sel.path.clone()))), secondary),
+                btn(
+                    if app.bench_details_open { "Hide details" } else { "Details" },
+                    Some(Message::BenchDetailsOpen(!app.bench_details_open)),
+                    ghost
+                ),
+                btn("Share this run on GitHub", Some(Message::Share(crate::gui::ShareWhat::Bench(sel.path.clone()))), primary),
             ]
             .spacing(12)
             .align_y(Alignment::Center),
             stats,
             canvas(FrameChart { frames: sel.frametimes.clone(), base: base.filter(|b| b.path != sel.path).map(|b| b.frametimes.clone()) })
                 .width(Length::Fill)
-                .height(220),
+                .height(200),
             verdict,
         ]
-        .spacing(14),
-    )
-    .into()
+        .spacing(14);
+    if app.bench_details_open {
+        body = body.push(details(app, sel, base));
+    }
+    card(body).into()
 }
 
 fn table<'a>(app: &'a App, selected: Option<&'a LogRow>, base: Option<&'a LogRow>) -> Element<'a, Message> {
@@ -231,7 +277,7 @@ fn table<'a>(app: &'a App, selected: Option<&'a LogRow>, base: Option<&'a LogRow
             row![
                 section(
                     "Runs",
-                    "Newest first. Click a run to see it. \"Compare to this\" makes a run the reference (a baseline): every other run you click is then shown as faster or slower than it."
+                    "Newest first. Click a run to open it; \"Compare to this\" makes it the baseline the others are measured against."
                 ),
                                 btn("Refresh", Some(Message::RefreshLogs), ghost),
                 btn("Open folder", Some(Message::Open(mangohud::log_dir())), ghost),
@@ -442,7 +488,7 @@ fn details<'a>(app: &'a App, sel: &'a LogRow, base: Option<&'a LogRow>) -> Eleme
         }
     }
 
-    card(
+    container(
         column![
             section("What this run measured", "The settings in effect when the capture finished, and the machine it ran on"),
             row![
@@ -453,5 +499,7 @@ fn details<'a>(app: &'a App, sel: &'a LogRow, base: Option<&'a LogRow>) -> Eleme
         ]
         .spacing(12),
     )
+    .padding(16)
+    .style(row_card)
     .into()
 }

@@ -22,7 +22,7 @@ use arktimizer_core::hw::{self, Hardware};
 use arktimizer_core::plan::{self, Applied, Change, Key, Plan};
 use arktimizer_core::preset::{Hw, Presets};
 use arktimizer_core::steam::{self, LaunchLine};
-use arktimizer_core::{cvars, mangohud};
+use arktimizer_core::{cvars, mangohud, util};
 
 use style::*;
 
@@ -142,7 +142,7 @@ pub enum Message {
     RevertAll,
     // presets
     SelectPreset(String),
-    TunePreset(String),
+    PresetShowAll(bool),
     TuneSub(&'static str),
     // frame generation
     FgMethod(arktimizer_core::framegen::Method),
@@ -188,6 +188,8 @@ pub enum Message {
     SetBase(Option<PathBuf>),
     BenchSeconds(u32),
     BenchAutostart(u32),
+    BenchSetupOpen(bool),
+    BenchDetailsOpen(bool),
     Notify(bool),
     TuneAutolaunch(bool),
     Open(PathBuf),
@@ -219,7 +221,8 @@ pub struct Options {
     pub category: Option<String>,
     pub preview: Option<String>,
     /// Screenshot mode: scroll the page to its end first.
-    pub scroll_end: bool,
+    /// With a screenshot: how far down to scroll first (0 top, 1 end).
+    pub scroll: Option<f32>,
     pub game_dir: Option<PathBuf>,
 }
 
@@ -312,6 +315,8 @@ pub struct App {
     pub text_edits: HashMap<Key, String>,
 
     pub selected_preset: Option<String>,
+    /// Presets page: the full list of what the selected preset writes.
+    pub preset_all_open: bool,
     pub tuning: arktimizer_core::tuning::Tuning,
     /// Ladder preset the fine-tuner works on, and the level chosen in each dimension.
     pub tune_preset: String,
@@ -337,6 +342,9 @@ pub struct App {
     pub base_log: Option<PathBuf>,
     pub bench_seconds: u32,
     pub bench_autostart: u32,
+    /// Benchmark page: the setup steps (open by default only until the first capture) and the selected run's details.
+    pub bench_setup_open: bool,
+    pub bench_details_open: bool,
     pub notify: bool,
     /// The newest complete capture already announced (so each one is announced once).
     announced_log: Option<PathBuf>,
@@ -358,7 +366,7 @@ pub struct App {
 
     pub toast: Option<(String, ToastKind, Instant)>,
     screenshot: Option<PathBuf>,
-    scroll_end: bool,
+    scroll: Option<f32>,
     ticks: u32,
 }
 
@@ -556,7 +564,7 @@ impl App {
         let rec = gpu_db::recommend(&gpu_db, &presets, &hw, 60.0, gpu_db::resolution_factor(1920, 1080), &[]);
         let rec_id = rec.preset_id.clone();
         let steam_options = steam::launch_options();
-        let launch = steam_options.first().map(|(_, o)| LaunchLine::parse(o)).unwrap_or_default();
+        let launch = steam_options.first().map(|(_, o)| LaunchLine::parse(&util::modernize_launch_options(o))).unwrap_or_default();
         let mut app = App {
             cat,
             presets,
@@ -581,6 +589,7 @@ impl App {
             source: Source::All,
             text_edits: HashMap::new(),
             selected_preset: None,
+            preset_all_open: false,
             tune_levels: tuning.base_levels(&rec_id),
             tune_preset: rec_id,
             tune_touched: false,
@@ -601,6 +610,8 @@ impl App {
             base_log: None,
             bench_seconds: prefs.bench_seconds,
             bench_autostart: prefs.bench_autostart,
+            bench_setup_open: false,
+            bench_details_open: false,
             notify: prefs.notify,
             announced_log: None,
             tune_autolaunch: prefs.tune_autolaunch,
@@ -623,7 +634,7 @@ impl App {
             history: Vec::new(),
             toast: None,
             screenshot: opts.screenshot.clone(),
-            scroll_end: opts.scroll_end,
+            scroll: opts.scroll,
             ticks: 0,
         };
         app.bench_env = app.launch.env_value("MANGOHUD_CONFIGFILE").is_some();
@@ -672,9 +683,7 @@ impl App {
         let (factor, basis) = gpu_db::upscaled_basis(dim("ResolutionSizeX"), dim("ResolutionSizeY"));
         let measured = arktimizer_core::measured::load(&self.presets);
         self.rec = gpu_db::recommend(&self.gpu_db, &self.presets, &self.hw, 60.0, factor, &measured);
-        let nvidia = self.hw.gpus.iter().any(|g| g.vendor == "NVIDIA");
-        let get = |k: &str| self.current.get(&Key::gus(main, k)).or_else(|| self.current.get(&Key::gus("Startup", k))).cloned();
-        self.rec.notes.extend(arktimizer_core::measured::menu_notes(get, nvidia));
+        // The menu's own notes (FSR mode, frame generation) are shown once, by the Overview's "What Arktimizer sees" card.
         if !self.tune_touched && self.presets.get(&self.rec.preset_id).is_some() {
             self.tune_preset = self.rec.preset_id.clone();
             self.tune_levels = self.tuning.base_levels(&self.tune_preset);
@@ -1007,17 +1016,14 @@ impl App {
                 return self.update(Message::Review);
             }
             Message::SelectPreset(id) => {
-                if self.presets.get(&id).is_some_and(|p| p.ladder) {
+                if self.presets.get(&id).is_some_and(|p| p.ladder) && self.tune_preset != id {
+                    self.tune_touched = true;
                     self.tune_levels = self.tuning.base_levels(&id);
                     self.tune_preset = id.clone();
                 }
                 self.selected_preset = Some(id);
             }
-            Message::TunePreset(id) => {
-                self.tune_touched = true;
-                self.tune_levels = self.tuning.base_levels(&id);
-                self.tune_preset = id;
-            }
+            Message::PresetShowAll(v) => self.preset_all_open = v,
             Message::FgMethod(m) => {
                 self.fg.method = m;
                 self.fg.chosen = true;
@@ -1173,7 +1179,7 @@ impl App {
             }
             Message::LoadSteam(i) => {
                 if let Some((_, o)) = self.steam_options.get(i) {
-                    self.launch = LaunchLine::parse(o);
+                    self.launch = LaunchLine::parse(&util::modernize_launch_options(o));
                     self.bench_env = self.launch.env_value("MANGOHUD_CONFIGFILE").is_some();
                 }
             }
@@ -1192,6 +1198,8 @@ impl App {
             Message::RefreshLogs => self.refresh_logs(),
             Message::SelectLog(p) => self.selected_log = Some(p),
             Message::SetBase(p) => self.base_log = p,
+            Message::BenchSetupOpen(v) => self.bench_setup_open = v,
+            Message::BenchDetailsOpen(v) => self.bench_details_open = v,
             Message::BenchSeconds(s) => {
                 self.bench_seconds = s;
                 self.save_prefs(true);
@@ -1280,8 +1288,11 @@ impl App {
             }
         if self.screenshot.is_some() {
             // let layout and fonts settle, then capture
-            if (5..=9).contains(&self.ticks) && self.scroll_end {
-                return iced::widget::operation::snap_to_end("main-scroll");
+            if (5..=9).contains(&self.ticks)
+                && let Some(y) = self.scroll
+            {
+                let offset = iced::widget::operation::RelativeOffset { x: None, y: Some(y.clamp(0.0, 1.0)) };
+                return iced::widget::operation::snap_to("main-scroll", offset);
             }
             if self.ticks == 12 {
                 return window::latest().and_then(window::screenshot).map(Message::Shot);

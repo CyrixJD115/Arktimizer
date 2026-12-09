@@ -56,7 +56,7 @@ The issue is closed with a link to the commit that used it.
 
 ```sh
 cargo build --manifest-path app/Cargo.toml
-cargo test --manifest-path app/Cargo.toml                       # 46 tests; those needing an ARK install skip without one
+cargo test --manifest-path app/Cargo.toml                       # 47 tests; those needing an ARK install skip without one
 cargo clippy --manifest-path app/Cargo.toml --all-targets -- -D warnings   # CI runs this too
 app/target/debug/arktimizer gui --page bench --screenshot /tmp/bench.png  # check a UI change without clicking around
 ```

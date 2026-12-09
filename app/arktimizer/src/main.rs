@@ -28,9 +28,10 @@ fn main() {
     }
     let gd = cli.game_dir.clone();
     match cli.cmd {
-        None => run_gui(gui::Options { screenshot: None, page: None, category: None, preview: None, scroll_end: false, game_dir: gd }),
-        Some(cli::Cmd::Gui { screenshot, page, category, preview, scroll_end }) => {
-            run_gui(gui::Options { screenshot, page, category, preview, scroll_end, game_dir: gd })
+        None => run_gui(gui::Options { screenshot: None, page: None, category: None, preview: None, scroll: None, game_dir: gd }),
+        Some(cli::Cmd::Gui { screenshot, page, category, preview, scroll_end, scroll }) => {
+            let scroll = if scroll_end { Some(1.0) } else { scroll };
+            run_gui(gui::Options { screenshot, page, category, preview, scroll, game_dir: gd })
         }
         Some(cmd) => {
             if let Err(e) = cli::run(cmd, gd.as_deref()) {

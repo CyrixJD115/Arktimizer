@@ -34,7 +34,7 @@ fn hardware(app: &App) -> Element<'_, Message> {
                 .push(kv(
                     "Rough score",
                     score
-                        .map(|s| format!("{} (GTX 1060 = 100, matched \"{}\")", s.score, s.pattern))
+                        .map(|s| format!("{} (GTX 1060 = 100)", s.score))
                         .unwrap_or_else(|| "not in Arktimizer's table: Auto-Tune will measure".into()),
                 ));
         }

@@ -81,4 +81,4 @@ install -Dm644 app/packaging/arktimizer.desktop ~/.local/share/applications/arkt
 
 Release builds (AppImage, Windows exe) come from CI: `packaging/make-appimage.sh` builds the AppImage locally, see docs/RELEASING.md.
 
-`cargo test` runs 46 tests. Those that need a local ASA install check every catalog cvar, menu key and launch argument against `ArkAscended.exe`.
+`cargo test` runs 47 tests. Those that need a local ASA install check every catalog cvar, menu key and launch argument against `ArkAscended.exe`.

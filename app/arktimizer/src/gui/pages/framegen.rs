@@ -145,18 +145,19 @@ pub fn view(app: &App) -> Element<'_, Message> {
     } else {
         format!("{eff} frames shown per rendered frame ({} generated).", eff - 1)
     };
+    // One click per multiplier; the ones the method cannot do are shown but not offered.
     let quick = row((1..=fg::MAX_MULTIPLIER).map(|x| {
         let on = c.multiplier == x;
-        button(text(format!("{x}x")).size(12)).padding([4, 9]).style(if on { primary } else { secondary }).on_press(Message::FgMult(x)).into()
+        let allowed = c.method == Method::Off || x <= info.max;
+        let b = button(text(format!("{x}x")).size(13)).padding([5, 11]).style(if on { primary } else if allowed { secondary } else { ghost });
+        if allowed { b.on_press(Message::FgMult(x)).into() } else { b.into() }
     }))
     .spacing(6);
     let mut mult = column![
-        section("Multiplier", "Frames shown for every rendered frame"),
         row![
-            slider(1.0..=fg::MAX_MULTIPLIER as f64, c.multiplier as f64, |v| Message::FgMult(v.round() as u32)).step(1.0),
-            text(format!("{}x", c.multiplier)).size(18).font(HEAVY).color(ACCENT).width(50),
+            section("Multiplier", "Frames shown for every rendered frame"),
+            text(format!("{}x", c.multiplier)).size(22).font(HEAVY).color(ACCENT),
         ]
-        .spacing(12)
         .align_y(Alignment::Center),
         quick,
         text(cap_note).size(12).color(if c.multiplier > eff && c.method != Method::Off { AMBER } else { MUTED }),

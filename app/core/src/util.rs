@@ -125,6 +125,14 @@ pub fn migrate_state() -> Option<String> {
     Some(format!("Moved Arktimizer's data from {} to {} (the old path still works).", old.display(), new.display()))
 }
 
+/// Launch options written before the rename, with Arktimizer's paths under their new names. The old paths keep working
+/// through the links `migrate_state` leaves, but a line copied from the builder should carry the new ones.
+pub fn modernize_launch_options(line: &str) -> String {
+    line.replace(&format!("{OLD_STATE_NAME}/fo-launch"), "arktimizer/arktimizer-launch")
+        .replace(&format!("{OLD_STATE_NAME}/bench/MangoHud-FO.conf"), "arktimizer/bench/MangoHud-Arktimizer.conf")
+        .replace(&format!("/{OLD_STATE_NAME}/"), "/arktimizer/")
+}
+
 #[cfg(unix)]
 fn link(target: &Path, at: &Path) {
     let _ = std::os::unix::fs::symlink(target, at);
@@ -163,4 +171,19 @@ pub fn repo_root() -> Option<PathBuf> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn modernizes_pre_rename_launch_paths() {
+        let old = "MANGOHUD=1 MANGOHUD_CONFIGFILE=/home/a/.local/state/fidelity-optimizer/bench/MangoHud-FO.conf /home/a/.local/state/fidelity-optimizer/fo-launch %command%";
+        assert_eq!(
+            modernize_launch_options(old),
+            "MANGOHUD=1 MANGOHUD_CONFIGFILE=/home/a/.local/state/arktimizer/bench/MangoHud-Arktimizer.conf /home/a/.local/state/arktimizer/arktimizer-launch %command%"
+        );
+        assert_eq!(modernize_launch_options("gamemoderun %command% -nosplash"), "gamemoderun %command% -nosplash");
+    }
 }

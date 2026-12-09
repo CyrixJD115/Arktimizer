@@ -175,13 +175,13 @@ pub fn describe(
     let Some(ctx) = ctx else {
         d.settings = match fallback {
             Some(e) => format!("{} (applied {})", e.label, e.at.replace('T', " ").trim_end_matches('Z')),
-            None => "Your own settings (before any Arktimizer apply)".into(),
+            None => "Your own settings".into(),
         };
         d.preset = fallback.and_then(|e| preset_in_label(presets, &e.label)).map(|p| p.name.clone());
         return d;
     };
     d.recorded = true;
-    d.settings = if ctx.label.is_empty() { "Your own settings (nothing applied by Arktimizer yet)".into() } else { ctx.label.clone() };
+    d.settings = if ctx.label.is_empty() { "Your own settings".into() } else { ctx.label.clone() };
     let get_key = |k: &Key| ctx.values.get(&key_string(k)).cloned();
     let gus = |name: &str| cat.gus(name).and_then(|s| get_key(&Key::gus(s.section(), &s.key)));
     let preset = preset_in_label(presets, &ctx.label);

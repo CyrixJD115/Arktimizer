@@ -1,4 +1,4 @@
-use iced::widget::{button, column, container, pick_list, row, space, text, text_input};
+use iced::widget::{button, column, container, pick_list, row, space, text, text_input, tooltip};
 use iced::{Alignment, Element, Length};
 
 use arktimizer_core::plan::FileKind;
@@ -16,39 +16,64 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let special: Vec<&Preset> = app.presets.presets.iter().filter(|p| !p.ladder).collect();
 
     let mut col = column![
-        section("Quality ladder", "Cheapest to most expensive. Auto-Tune searches this ladder."),
+        section("Quality ladder", "Cheapest to most expensive. Pick one to fine-tune and apply it; Auto-Tune searches this ladder."),
         tiles(app, ladder, vram, applied_label),
-        fine_tune(app),
-        section("Special purpose", "Not on the ladder"),
+        section("Special purpose", "For a job rather than a quality level"),
         tiles(app, special, vram, applied_label),
     ]
     .spacing(16);
-    if let Some(p) = app.selected_preset.as_deref().and_then(|id| app.presets.get(id)) {
-        col = col.push(detail(app, p));
+    match app.selected_preset.as_deref().and_then(|id| app.presets.get(id)) {
+        Some(p) if p.ladder => col = col.push(fine_tune(app, p)),
+        Some(p) => col = col.push(special_panel(app, p)),
+        None => {}
     }
     col.push(yours(app)).into()
 }
 
-/// Sub-levels and per-dimension levels on top of one ladder preset.
-fn fine_tune(app: &App) -> Element<'_, Message> {
+/// Name, summary and the VRAM notes of a preset, with its one apply button.
+fn header<'a>(app: &'a App, p: &'a Preset, title: String, sub: Option<String>, apply: Message) -> Element<'a, Message> {
+    let too_big = app.preset_hw.vram_mib.is_some_and(|v| v < p.min_vram_mib);
+    let mut right = column![].spacing(2).align_x(Alignment::End);
+    if let Some(sub) = sub {
+        right = right.push(text(sub).size(12).color(MUTED));
+    }
+    let mut head = column![
+        row![
+            column![text(title).size(22).font(HEAVY), text(p.summary.as_str()).size(13).color(MUTED)].spacing(4).width(Length::Fill),
+            right,
+            btn("Review & apply", Some(apply), if too_big { amber } else { primary }),
+        ]
+        .spacing(16)
+        .align_y(Alignment::Center),
+    ]
+    .spacing(6);
+    if too_big {
+        head = head.push(
+            text("Meant for GPUs with more VRAM than yours: expect stutter and low 1% lows. Arktimizer still caps textures for your card.")
+                .size(12)
+                .color(AMBER),
+        );
+    }
+    if let Some(cap) = app.presets.cap_for(app.preset_hw.vram_mib) {
+        head = head.push(text(format!("VRAM cap for your {} card applies: {}.", cap.tier, cap_text(cap))).size(11).color(FAINT));
+    }
+    head.into()
+}
+
+/// The selected ladder preset: sub-levels and per-area levels, then every setting on request.
+fn fine_tune<'a>(app: &'a App, p: &'a Preset) -> Element<'a, Message> {
     let t = &app.tuning;
-    let pid = app.tune_preset.as_str();
-    let ladder: Vec<Opt> = app.presets.ladder().iter().map(|p| Opt { value: p.id.clone(), label: p.name.clone() }).collect();
-    let sel = ladder.iter().find(|o| o.value == pid).cloned();
+    let pid = p.id.as_str();
     let base = t.base_levels(pid);
     let delta = t.cost_delta(pid, &app.tune_levels);
-    let est = app.rec.estimates.iter().find(|e| e.preset_id == pid);
-    let fps_line = match est {
-        Some(e) => {
-            let src = match e.source {
-                gpu_db::Source::Measured(_) => "from your captures",
-                gpu_db::Source::Scaled => "scaled from your captures",
-                gpu_db::Source::Table => "rough estimate",
-            };
-            format!("~{:.0} fps ({src}; fine-tuning {:+.2} frame units)", gpu_db::tuned_fps(e.fps, pid, delta), delta)
-        }
-        None => format!("Fine-tuning {delta:+.2} frame units"),
-    };
+    let fps_line = app.rec.estimates.iter().find(|e| e.preset_id == pid).map(|e| {
+        let src = match e.source {
+            gpu_db::Source::Measured(_) => "from your captures",
+            gpu_db::Source::Scaled => "scaled from your captures",
+            gpu_db::Source::Table => "rough estimate",
+        };
+        format!("~{:.0} fps, {src}", gpu_db::tuned_fps(e.fps, pid, delta))
+    });
     let medium = t.shifted(pid, 0);
     let high = t.shifted(pid, 1);
     let sub = |label: &'static str, key: &'static str| {
@@ -59,65 +84,91 @@ fn fine_tune(app: &App) -> Element<'_, Message> {
         let on = possible && app.tune_levels == target;
         btn(label, possible.then_some(Message::TuneSub(key)), if on { primary } else { secondary })
     };
-    let name = app.presets.get(pid).map(|p| t.label(p, &app.tune_levels)).unwrap_or_default();
-    let mut col = column![
-        section(
-            "Fine-tune",
-            "Pick a preset, then move it a step down or up, or set each area on its own. Medium is the preset exactly; Med-High raises the areas that look best per frame, for about half of High's cost."
-        ),
-        row![
-            pick_list(ladder, sel, |o: Opt| Message::TunePreset(o.value)).width(170).text_size(13),
-            sub("Low", "low"),
-            sub("Medium", "medium"),
-            sub("Med-High", "medhigh"),
-            sub("High", "high"),
-            space::horizontal(),
-            column![text(name).size(15).font(BOLD), text(fps_line).size(12).color(MUTED)].spacing(2).align_x(Alignment::End),
-            btn("Review & apply", Some(Message::TuneLoad), primary),
-        ]
-        .spacing(10)
-        .align_y(Alignment::Center),
+    let steps = row![
+        sub("Low", "low"),
+        sub("Medium", "medium"),
+        sub("Med-High", "medhigh"),
+        sub("High", "high"),
+        text("Medium is the preset as designed. Med-High raises the areas that look best per frame, for about half of High's cost. Or set each area below.")
+            .size(12)
+            .color(FAINT)
+            .width(Length::Fill),
     ]
-    .spacing(12);
-    let mut grid = column![].spacing(6);
-    for d in &t.dims {
+    .spacing(10)
+    .align_y(Alignment::Center);
+
+    let area = |d: &'a arktimizer_core::tuning::Dim| -> Element<'a, Message> {
         let cur = app.tune_levels.get(&d.id).copied().unwrap_or(0);
         let b = base.get(&d.id).copied().unwrap_or(0);
         let opts: Vec<Opt> = d
             .levels
             .iter()
             .enumerate()
-            .map(|(i, l)| Opt {
-                value: i.to_string(),
-                label: format!("{}{} ({:+.2})", if i == b { "▶ " } else { "" }, l.name, l.cost - d.levels[b].cost),
+            .map(|(i, l)| {
+                let label = if i == b { format!("{} · preset", l.name) } else { format!("{} · {:+.2} cost", l.name, l.cost - d.levels[b].cost) };
+                Opt { value: i.to_string(), label }
             })
             .collect();
         let sel = opts.get(cur).cloned();
         let id = d.id.clone();
-        grid = grid.push(
-            container(
-                row![
-                    column![
-                        row![text(d.name.as_str()).size(13).font(BOLD)]
-                            .push(if cur != b { chip_small("changed", ACCENT) } else { chip_small("preset", FAINT) })
-                            .spacing(8)
-                            .align_y(Alignment::Center),
-                        text(d.desc.as_str()).size(11).color(FAINT),
-                    ]
-                    .spacing(2)
-                    .width(Length::Fill),
-                    pick_list(opts, sel, move |o: Opt| Message::TuneDim(id.clone(), o.value.parse().unwrap_or(0))).width(300).text_size(12),
-                ]
-                .spacing(12)
-                .align_y(Alignment::Center),
-            )
-            .padding([8, 12])
-            .width(Length::Fill)
-            .style(row_card),
-        );
+        let mut name = row![text(d.name.as_str()).size(13).font(BOLD)].spacing(8).align_y(Alignment::Center);
+        if cur != b {
+            name = name.push(chip_small("changed", ACCENT));
+        }
+        container(
+            row![
+                tooltip(name, container(text(d.desc.as_str()).size(12)).padding(10).max_width(340).style(well), tooltip::Position::Top),
+                space::horizontal(),
+                pick_list(opts, sel, move |o: Opt| Message::TuneDim(id.clone(), o.value.parse().unwrap_or(0))).width(240).text_size(12),
+            ]
+            .spacing(10)
+            .align_y(Alignment::Center),
+        )
+        .padding([6, 12])
+        .width(Length::Fill)
+        .style(row_card)
+        .into()
+    };
+    let mut grid = column![].spacing(6);
+    for pair in t.dims.chunks(2) {
+        let mut r = row![].spacing(8);
+        for d in pair {
+            r = r.push(container(area(d)).width(Length::FillPortion(1)));
+        }
+        if pair.len() == 1 {
+            r = r.push(space().width(Length::FillPortion(1)));
+        }
+        grid = grid.push(r);
     }
-    col = col.push(grid);
+    let mut col = column![
+        header(app, p, t.label(p, &app.tune_levels), fps_line, Message::TuneLoad),
+        steps,
+        grid,
+    ]
+    .spacing(14);
+    col = col.push(show_all(app, || t.plan_for(&app.cat, &app.presets, p, app.preset_hw, &app.tune_levels)));
     card(col).into()
+}
+
+/// A special-purpose preset: no fine-tuning, just what it sets.
+fn special_panel<'a>(app: &'a App, p: &'a Preset) -> Element<'a, Message> {
+    let col = column![header(app, p, p.name.clone(), None, Message::LoadPreset(p.id.clone()))]
+        .push(show_all(app, || app.presets.resolve(&app.cat, p, app.preset_hw)))
+        .spacing(14);
+    card(col).into()
+}
+
+/// "Show every setting" and, when open, the menu levels and every key the plan writes.
+fn show_all<'a>(app: &'a App, plan: impl FnOnce() -> arktimizer_core::plan::Plan) -> Element<'a, Message> {
+    let toggle = btn(
+        if app.preset_all_open { "Hide the settings list" } else { "Show every setting it writes" },
+        Some(Message::PresetShowAll(!app.preset_all_open)),
+        ghost,
+    );
+    if !app.preset_all_open {
+        return toggle.into();
+    }
+    column![toggle, all_settings(app, &plan())].spacing(14).into()
 }
 
 /// The player's own presets: save the current draft, load or delete saved ones.
@@ -125,7 +176,7 @@ fn yours(app: &App) -> Element<'_, Message> {
     let n = app.draft.len();
     let can_save = n > 0 && !app.save_name.trim().is_empty();
     let mut col = column![
-        section("Your presets", "Save the settings you have now (the editor's draft) under a name. Files can be shared: drop one in the folder and it appears here."),
+        section("Your presets", "Save the editor's draft under a name. Share one with the project, or drop a preset file someone sent you into the folder."),
         row![
             text_input("Name, e.g. Low+ with nicer clouds", &app.save_name)
                 .on_input(Message::SaveName)
@@ -163,7 +214,7 @@ fn yours(app: &App) -> Element<'_, Message> {
                     .spacing(2)
                     .width(Length::Fill),
                     btn("Load and review", Some(Message::LoadUserPreset(u.path.clone())), secondary),
-                    btn("Share", Some(Message::Share(crate::gui::ShareWhat::Preset(u.path.clone()))), ghost),
+                    btn("Share on GitHub", Some(Message::Share(crate::gui::ShareWhat::Preset(u.path.clone()))), secondary),
                     btn("Delete", Some(Message::DeleteUserPreset(u.path.clone())), ghost),
                 ]
                 .spacing(10)
@@ -208,7 +259,6 @@ fn preset_tile<'a>(app: &'a App, p: &'a Preset, vram: Option<u64>, applied_label
     if too_big {
         chips = chips.push(chip_small(format!("needs {} GB", nominal_gb(p.min_vram_mib)), RED));
     }
-    let names = ["Low", "Medium", "High", "Epic", "Cinematic"];
     let mut summary = p.summary.clone();
     if summary.len() > 150 {
         let cut = summary.char_indices().take_while(|(i, _)| *i < 147).last().map(|(i, _)| i).unwrap_or(0);
@@ -218,20 +268,14 @@ fn preset_tile<'a>(app: &'a App, p: &'a Preset, vram: Option<u64>, applied_label
     let body = column![
         chips,
         text(p.name.as_str()).size(20).font(HEAVY).color(if too_big { MUTED } else { TEXT }),
-        text(format!("Menu base: {}", names.get(p.sg as usize).copied().unwrap_or("?"))).size(12).color(FAINT),
         text(summary).size(13).color(MUTED),
-        space::vertical(),
-        text(format!("{} Engine.ini · {} menu settings", p.engine.len() + p.nvidia.len(), p.gus.len() + SG_GROUPS.len()))
-            .size(12)
-            .color(FAINT),
     ]
     .spacing(6)
-    .height(196);
+    .height(170);
     button(body).width(Length::Fill).padding(16).style(tile(selected)).on_press(Message::SelectPreset(p.id.clone())).into()
 }
 
-fn detail<'a>(app: &'a App, p: &'a Preset) -> Element<'a, Message> {
-    let plan = app.presets.resolve(&app.cat, p, app.preset_hw);
+fn all_settings<'a>(app: &'a App, plan: &arktimizer_core::plan::Plan) -> Element<'a, Message> {
     let names = ["Low", "Med", "High", "Epic", "Cine"];
     let mut sg = row![].spacing(10);
     for g in SG_GROUPS {
@@ -271,39 +315,16 @@ fn detail<'a>(app: &'a App, p: &'a Preset) -> Element<'a, Message> {
             FileKind::Gus => menu = menu.push(line),
         }
     }
-    let too_big = app.preset_hw.vram_mib.is_some_and(|v| v < p.min_vram_mib);
-    let mut head = column![
+    column![
+        section("Menu quality levels", "What each in-game quality group is set to"),
+        sg,
         row![
-            column![text(p.name.as_str()).size(24).font(HEAVY), text(p.summary.as_str()).size(13).color(MUTED)].spacing(4).width(Length::Fill),
-            btn("Preview & apply", Some(Message::LoadPreset(p.id.clone())), if too_big { amber } else { primary }),
+            column![section("Menu settings", "GameUserSettings.ini"), menu].spacing(10).width(Length::Fill),
+            column![section("Beyond the menu", "Engine.ini [SystemSettings]"), engine].spacing(10).width(Length::Fill),
         ]
-        .spacing(16)
-        .align_y(Alignment::Center),
+        .spacing(28),
     ]
-    .spacing(6);
-    if too_big {
-        head = head.push(
-            text("This preset is meant for GPUs with more VRAM than yours. Expect stutter and very low 1% lows; Arktimizer still caps textures for your card.")
-                .size(13)
-                .color(AMBER),
-        );
-    }
-    if let Some(cap) = app.presets.cap_for(app.preset_hw.vram_mib) {
-        head = head.push(text(format!("VRAM cap for your {} card is applied: {}.", cap.tier, cap_text(cap))).size(12).color(FAINT));
-    }
-    card(
-        column![
-            head,
-            section("Menu quality levels", "What each in-game quality group is set to"),
-            sg,
-            row![
-                column![section("Menu settings", "GameUserSettings.ini"), menu].spacing(10).width(Length::Fill),
-                column![section("Beyond the menu", "Engine.ini [SystemSettings]"), engine].spacing(10).width(Length::Fill),
-            ]
-            .spacing(28),
-        ]
-        .spacing(18),
-    )
+    .spacing(18)
     .into()
 }
 

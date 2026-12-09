@@ -145,7 +145,7 @@ pub fn card<'a>(content: impl Into<Element<'a, Message>>) -> container::Containe
     container(content).padding(20).width(Length::Fill).style(style::card)
 }
 
-pub fn section<'a>(title: &'a str, sub: &'a str) -> Element<'a, Message> {
+pub fn section<'a>(title: impl text::IntoFragment<'a>, sub: impl text::IntoFragment<'a>) -> Element<'a, Message> {
     column![text(title).size(17).font(HEAVY), text(sub).size(13).color(MUTED)].spacing(3).width(Length::Fill).into()
 }
 

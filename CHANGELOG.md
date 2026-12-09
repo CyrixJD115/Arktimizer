@@ -3,7 +3,9 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.x` = pre-release.
 
 
-## Unreleased: releases on GitHub and Nexus Mods, sharing from the app (2026-12-08)
+## [0.2.0] - 2026-12-08
+
+### releases on GitHub and Nexus Mods, sharing from the app (2026-12-08)
 
 - **Releases build and publish themselves.** `tools/release.py prepare X.Y.Z --commit` bumps the version and dates this file; pushing
   the tag builds a Linux AppImage and a Windows exe, publishes the GitHub release with these notes, then uploads both to Nexus Mods
@@ -18,7 +20,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   name). Issue forms: `.github/ISSUE_TEMPLATE/`.
 - CONTRIBUTING.md rewritten around these: what helps most, what a report contains and never contains, what happens to submissions.
 
-## Unreleased: renamed to Arktimizer (2026-12-05)
+### renamed to Arktimizer (2026-12-05)
 
 - **New name: Arktimizer** (formerly Fidelity Optimizer, "FO"). Repository: https://github.com/CyrixJD115/Arktimizer.
   The program is `arktimizer`; the crates are `arktimizer` and `arktimizer-core`; `ARKTIMIZER_GAME_DIR` replaces `FO_GAME_DIR`
@@ -31,7 +33,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - **Logo and banner** (`assets/`, generated with Codex's image tool): a raptor claw wrapped around a frame-rate gauge. The app
   window uses the icon; `app/packaging/arktimizer.desktop` adds a menu entry (install steps in app/README.md).
 
-## Unreleased: MangoHud shows generated frames, first Windows groundwork (2026-12-05)
+### MangoHud shows generated frames, first Windows groundwork (2026-12-05)
 
 - **MangoHud counts lsfg-vk's generated frames.** With `MANGOHUD=1`, MangoHud and lsfg-vk are both implicit Vulkan layers and the
   loader put MangoHud above lsfg-vk on the owner's machine, so the overlay and captures showed only rendered frames (the "30 something"
@@ -49,7 +51,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   Windows it would have let FO write while the game ran), and folders open in Explorer. Linux-only parts remain: MangoHud
   benchmarks, Proton launch variables, and the Vulkan frame-generation layers (hidden on Windows, which points to the Lossless Scaling app).
 
-## Unreleased: frame generation page, capture details, Med-High (2026-12-05)
+### frame generation page, capture details, Med-High (2026-12-05)
 
 - **Frame generation page:** choose a method and a multiplier (1x-10x, capped per method). Methods: the game's own FSR (2x, any GPU)
   and DLSS (RTX 40: 2x, RTX 50: up to 4x), or a Vulkan layer: Lossless Scaling through lsfg-vk v2 (needs the paid Lossless Scaling),
@@ -68,7 +70,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   `--sub medhigh` on the command line, listed by `preset tune`.
 - Auto-Tune's frame-generation hint and quick targets follow the method and multiplier actually in use.
 
-## Unreleased: fine-tuner, smarter Auto-Tune, frame generation (2026-12-05)
+### fine-tuner, smarter Auto-Tune, frame generation (2026-12-05)
 
 - **Fine-tuner:** 13 areas (lighting, shadows, clouds, fog, god rays and bloom, view distance, foliage, water, reflections, effects,
   textures, post-processing, materials) with ordered levels, layered on any ladder preset. A sub-level moves every area one step:
@@ -86,7 +88,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - Catalog: AMD's FSR frame-generation switches (`r.FidelityFX.FI.Enabled`, `AllowAsyncWorkloads`, `UIMode`, `OverrideSwapChainDX12`)
   and `r.FidelityFX.FSR.AdjustMipBias`, from AMD's FSR Unreal plugin guide.
 
-## Unreleased: after the owner's first measured session (2026-12-05)
+### after the owner's first measured session (2026-12-05)
 
 - **Fixed: the estimates were far too optimistic.** FO predicted ~79 fps for Low+ on the owner's RTX 3050 Laptop; it measured 24 fps, with
   1,115 of 1,450 frames over 33 ms. Potato measured 94. The cost table now uses the measured ratio between presets, and the resolution
@@ -99,8 +101,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - The Overview now notes when frame generation is on in the game menu (MangoHud's fps then counts generated frames), and when FSR is on Ultra
   Performance.
 
-## [Unreleased]
-### Added
+### Earlier changes
+#### Added
 - **`fidelity-optimizer`, the GUI-first FO app** (`app/`, Rust + iced 0.14; decision D-015). Run it with no arguments for the GUI; every
   feature is also a CLI subcommand.
   - **Overview:** detected GPU, VRAM, CPU, RAM and power; the game build; a recommended starting preset with per-preset FPS estimates at your
@@ -148,7 +150,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   profile recommendation, Engine.ini profile apply/diff/revert/status with backups and exact restore, MangoHud/nvidia-smi benchmark setup,
   logging, summary and noise-aware A/B comparison, cvar-name verification against `ArkAscended.exe`.
 - `profiles/4gb-starter.ini`: first provisional 4 GB profile (3 settings, not benchmarked).
-### Changed
+#### Changed
 - D-013 (Engine.ini track) accepted; D-001 amended by D-014; D-015 makes the GUI app the companion tool and supersedes `tools/fo`.
 
 ## [0.0.0] - 2026-12-05: FO-00 Research & Feasibility

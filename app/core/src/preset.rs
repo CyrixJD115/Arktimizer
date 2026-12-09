@@ -207,7 +207,14 @@ mod tests {
         // NVIDIA-only keys are skipped elsewhere.
         let comp = ps.get("competitive").unwrap();
         assert!(ps.resolve(&cat, comp, Hw { vram_mib: None, nvidia: false }).get(&Key::engine("t.Streamline.Reflex.Enable")).is_none());
-        assert_eq!(ps.usable_ladder(Some(4096)).last().unwrap().id, "medium");
+        let top = |mib| ps.usable_ladder(Some(mib)).last().unwrap().id.clone();
+        assert_eq!(top(4096), "low");
+        assert_eq!(top(5120), "lowplus");
+        assert_eq!(top(6144), "medium");
+        assert_eq!(top(8192), "high");
+        assert_eq!(top(10240), "epic");
+        assert_eq!(top(12288), "ultraplus");
+        assert_eq!(top(16384), "cinematic");
     }
 
     #[test]

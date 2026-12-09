@@ -5,6 +5,8 @@
 # Values are provisional starting points (status: provisional) until benchmark records back them (D-011).
 # `ladder` presets are ordered from cheapest to most expensive and are what Auto-Tune searches.
 # `min_vram_mib`: the preset is hidden from recommendations and Auto-Tune below this VRAM, and marked "needs more VRAM".
+# Thresholds sit a little under the marketed size (cards report slightly less). Set from the owner's play on 4 GB (Potato+ and
+# Low comfortable, Low+ at the edge, so 5 GB) and ASA's official minimum of a 6 GB GPU and recommended RTX 3080 10 GB.
 # `vendor`: keys that only apply on one GPU vendor are listed in [preset.nvidia] and skipped elsewhere.
 
 # ------------------------------------------------------------------ VRAM caps, applied on top of every preset
@@ -15,9 +17,10 @@ tier = "4GB"
 max_sg = { "sg.TextureQuality" = 1, "sg.ShadowQuality" = 2, "sg.GlobalIlluminationQuality" = 2 }
 engine = { "r.Streaming.LimitPoolSizeToVRAM" = "1", "r.Shadow.Virtual.MaxPhysicalPages" = "2048" }
 
+# High textures need about 8 GB in ASA (third-party measurements put the 1080p peak at 8 GB for High, past 10 GB for Epic).
 [[cap]]
 tier = "6GB"
-max_sg = { "sg.TextureQuality" = 2 }
+max_sg = { "sg.TextureQuality" = 1 }
 engine = { "r.Streaming.LimitPoolSizeToVRAM" = "1" }
 
 [[cap]]
@@ -178,13 +181,14 @@ bUseSimpleDistanceMovement = "True"
 [[preset]]
 id = "lowplus"
 name = "Low+"
-tag = "4 GB balanced"
+tag = "5 GB balanced"
 ladder = true
 # Revised after the owner's first measurements: the old Low+ (every menu group on Medium, Lumen GI left on) averaged 24 fps with
 # 1,115 frames over 33 ms on an RTX 3050 Laptop 4 GB, against 94 fps for Potato. Captures taken before this time are not counted.
 revised = "2026-12-05T17:41:00Z"
-summary = "Built for 4 GB cards: Low menu groups with Medium textures and effects, clouds, fog and god rays kept, SSAO on. Lumen GI and virtual-shadow detail stay off, since on 4 GB they cost more than everything else together."
+summary = "For 5 GB cards: Low menu groups with Medium textures and effects, clouds, fog and god rays kept, SSAO on. Lumen GI and virtual-shadow detail stay off. On 4 GB it runs at the edge of VRAM: Potato+ or Low fit better."
 sg = 0
+min_vram_mib = 4608
 [preset.gus]
 "sg.TextureQuality" = "1"
 "sg.EffectsQuality" = "1"
@@ -228,8 +232,9 @@ id = "medium"
 name = "Medium"
 tag = "Balanced"
 ladder = true
-summary = "All menu groups on Medium, with cheaper clouds and fog grids and a foliage triangle budget players report as invisible."
+summary = "All menu groups on Medium, with cheaper clouds and fog grids and a foliage triangle budget players report as invisible. For 6 GB cards."
 sg = 1
+min_vram_mib = 5632
 [preset.gus]
 bUserMotionBlur = "False"
 bFilmGrain = "False"
@@ -252,7 +257,7 @@ tag = "Quality"
 ladder = true
 summary = "All menu groups on High with Lumen async compute and 16x anisotropic filtering. Clouds keep most of their detail."
 sg = 2
-min_vram_mib = 5632
+min_vram_mib = 7168
 [preset.gus]
 bUserMotionBlur = "False"
 bFilmGrain = "False"
@@ -271,7 +276,7 @@ tag = "In-game max"
 ladder = true
 summary = "Everything the game menu offers at its maximum, plus 16x anisotropic filtering and light sharpening."
 sg = 3
-min_vram_mib = 7168
+min_vram_mib = 9216
 [preset.gus]
 bHighQualityAnisotropicFiltering = "True"
 bUseDFAO = "True"
@@ -289,7 +294,7 @@ tag = "Beyond the menu"
 ladder = true
 summary = "Epic, then pushed past what the menu allows: longer view and foliage distances, sharper sun shadows and Nanite detail, finer volumetric fog, more grass draw distance. For 12 GB+ high-end GPUs."
 sg = 3
-min_vram_mib = 10240
+min_vram_mib = 11264
 [preset.gus]
 bHighQualityAnisotropicFiltering = "True"
 bUseDFAO = "True"
@@ -316,7 +321,7 @@ tag = "Screenshots"
 ladder = true
 summary = "For screenshots and videos, not play: Ultra+ with ASA's cinematic lighting, very long view distances, near-maximum cloud samples, more soft-shadow rays and full-quality depth of field. Expect low frame rates even on top GPUs."
 sg = 3
-min_vram_mib = 12288
+min_vram_mib = 15360
 [preset.gus]
 bCinematicLightingMode = "True"
 bHighQualityAnisotropicFiltering = "True"

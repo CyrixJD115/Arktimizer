@@ -190,7 +190,7 @@ pub fn recommend(
         }
     } else {
         notes.push("Your GPU is not in Arktimizer's table, so the starting point is a guess. Auto-Tune will measure it.".into());
-        start = ladder.iter().position(|p| p.id == "lowplus").unwrap_or(0);
+        start = ["lowplus", "low"].iter().find_map(|id| ladder.iter().position(|p| p.id == *id)).unwrap_or(0);
     }
     if let Some(v) = vram
         && v <= 5631 {
@@ -262,8 +262,9 @@ mod tests {
         let get = |id: &str| r.estimates.iter().find(|e| e.preset_id == id).unwrap();
         assert_eq!(get("potato").source, Source::Measured(1));
         assert_eq!(get("potato").fps, 94.0);
-        assert_eq!(get("medium").source, Source::Scaled);
-        assert!(get("medium").fps < 35.0, "the old Low+ (Medium groups) measured 24 fps: {}", get("medium").fps);
+        assert_eq!(get("low").source, Source::Scaled);
+        assert!(get("low").fps < 94.0, "{}", get("low").fps);
+        assert!(r.estimates.iter().all(|e| e.preset_id != "lowplus" && e.preset_id != "medium"), "Low+ and Medium need more than 4 GB");
         assert!(["potatoplus", "low"].contains(&r.preset_id.as_str()), "{}", r.preset_id);
     }
 }

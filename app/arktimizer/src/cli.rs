@@ -443,7 +443,7 @@ fn preset_cmd(cmd: PresetCmd, gd: Option<&Path>) -> Result<()> {
         PresetCmd::List => {
             println!("| id | name | tag | ladder | needs VRAM |\n|---|---|---|---|---|");
             for p in &c.presets.presets {
-                let v = if p.min_vram_mib > 0 { format!("{} GB", (p.min_vram_mib + 512) / 1024) } else { "-".into() };
+                let v = if p.min_vram_mib > 0 { format!("{} GB", arktimizer_core::hw::nominal_gb(p.min_vram_mib)) } else { "-".into() };
                 println!("| {} | {} | {} | {} | {v} |", p.id, p.name, p.tag, if p.ladder { "yes" } else { "no" });
             }
             for p in profile::builtin() {

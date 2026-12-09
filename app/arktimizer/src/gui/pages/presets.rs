@@ -7,6 +7,7 @@ use arktimizer_core::preset::{Preset, SG_GROUPS};
 use crate::gui::style::*;
 use crate::gui::widgets::{Opt, card, chip_small, section};
 use arktimizer_core::gpu_db;
+use arktimizer_core::hw::nominal_gb;
 use crate::gui::{App, Message, btn};
 
 pub fn view(app: &App) -> Element<'_, Message> {
@@ -258,6 +259,8 @@ fn preset_tile<'a>(app: &'a App, p: &'a Preset, vram: Option<u64>, applied_label
     }
     if too_big {
         chips = chips.push(chip_small(format!("needs {} GB", nominal_gb(p.min_vram_mib)), RED));
+    } else if p.min_vram_mib > 0 {
+        chips = chips.push(chip_small(format!("{} GB+", nominal_gb(p.min_vram_mib)), FAINT));
     }
     let mut summary = p.summary.clone();
     if summary.len() > 150 {
@@ -333,16 +336,4 @@ fn cap_text(c: &arktimizer_core::preset::Cap) -> String {
         c.max_sg.iter().map(|(g, l)| format!("{} ≤ {}", g.trim_start_matches("sg.").trim_end_matches("Quality"), l)).collect();
     parts.extend(c.engine.iter().map(|(k, v)| format!("{k}={v}")));
     parts.join(", ")
-}
-
-/// Nominal card size for a VRAM threshold (cards report a little under their marketed size).
-pub fn nominal_gb(mib: u64) -> u64 {
-    match mib {
-        0..=4096 => 4,
-        4097..=6144 => 6,
-        6145..=8192 => 8,
-        8193..=10240 => 10,
-        10241..=12288 => 12,
-        _ => mib.div_ceil(1024),
-    }
 }

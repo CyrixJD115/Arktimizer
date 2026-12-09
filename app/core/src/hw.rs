@@ -40,6 +40,20 @@ pub enum MemoryTier {
     Gb16Plus,
 }
 
+/// Marketed card size for a VRAM threshold or a reported size (cards report a little under what they are sold as).
+pub fn nominal_gb(mib: u64) -> u64 {
+    match mib {
+        0..=4096 => 4,
+        4097..=5120 => 5,
+        5121..=6144 => 6,
+        6145..=8192 => 8,
+        8193..=10240 => 10,
+        10241..=12288 => 12,
+        12289..=16384 => 16,
+        _ => mib.div_ceil(1024),
+    }
+}
+
 impl MemoryTier {
     /// FO_PROFILES §1 memory tiers. Cards reporting slightly under their nominal size still map to it.
     pub fn from_vram_mib(mib: u64) -> Self {

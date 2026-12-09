@@ -91,7 +91,7 @@ p = 0
 v = 3
 q = 3
 ev = "asa"
-desc = "Texture pool and texture resolution. The main VRAM setting: on 4 GB cards Medium is the safe ceiling, on 6 to 8 GB High."
+desc = "Texture pool and texture resolution. The main VRAM setting: Medium up to 6 GB, High from 8 GB, Epic from 10 to 12 GB."
 
 [[s]]
 k = "sg.EffectsQuality"

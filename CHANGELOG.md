@@ -18,6 +18,9 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - **Overview:** the FSR and frame-generation notes are no longer repeated in the recommendation card (they stay in "What
   Arktimizer sees"); shorter GPU score.
 - `arktimizer gui --scroll 0.5 --screenshot x.png` captures the middle of a page (developer aid).
+- **VRAM needs raised:** Low+ now needs 5 GB, Medium 6, High 8, Epic 10, Ultra+ 12, Cinematic 16 (they were Low+/Medium
+  any, High 6, Epic 8, Ultra+ 10, Cinematic 12). 4 GB cards are steered to Potato, Potato+ and Low, which play well there,
+  and 6 GB cards now keep textures at Medium (High textures want about 8 GB). Every preset tile shows what it needs.
 
 ## [0.2.0] - 2026-12-08
 

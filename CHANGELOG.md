@@ -3,7 +3,9 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.x` = pre-release.
 
 
-## Unreleased: cleaner pages, Share up front, honest VRAM needs (2026-12-08)
+## [0.3.0] - 2026-12-08
+
+### cleaner pages, Share up front, honest VRAM needs (2026-12-08)
 
 - **Benchmark:** the selected run comes first, with **Share this run on GitHub** next to its title; its details fold behind
   "Details", and the setup steps fold to one line once there are captures ("Show setup" opens them).

@@ -89,6 +89,25 @@ pub enum Cmd {
     /// Console-variable names in the game binary
     #[command(subcommand)]
     Cvars(CvarsCmd),
+    /// Send a benchmark, preset or problem to the project: writes a report folder and opens a pre-filled GitHub issue.
+    /// Nothing is sent until you press Submit on GitHub.
+    Share {
+        #[command(subcommand)]
+        what: ShareCmd,
+        /// Print the link instead of opening the browser and the folder
+        #[arg(long, global = true)]
+        print: bool,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum ShareCmd {
+    /// A benchmark capture: its results, the settings it measured and your hardware (default: the newest capture)
+    Bench { log: Option<PathBuf> },
+    /// One of your saved presets, by name
+    Preset { name: String },
+    /// A problem report with your system details filled in
+    Bug,
 }
 
 #[derive(Subcommand)]
@@ -234,6 +253,7 @@ pub fn run(cmd: Cmd, gd: Option<&Path>) -> Result<()> {
             bench::summary(&logs, gpu.as_deref())
         }
         Cmd::Bench(BenchCmd::Compare { base, test }) => bench::compare(&base, &test),
+        Cmd::Share { what, print } => share(what, print, gd),
         Cmd::Cvars(CvarsCmd::Verify { exe, list }) => cvars_verify(gd, exe, list),
         Cmd::Cvars(CvarsCmd::List { filter }) => {
             let g = game::locate(gd)?;
@@ -739,6 +759,62 @@ fn cvars_verify(gd: Option<&Path>, exe: Option<PathBuf>, list: Option<PathBuf>) 
     let missing = cvars::report(&exe, &names, &s, build_id.as_deref());
     if !missing.is_empty() {
         std::process::exit(2);
+    }
+    Ok(())
+}
+
+fn share(what: ShareCmd, print: bool, gd: Option<&Path>) -> Result<()> {
+    use arktimizer_core::share;
+    let c = ctx()?;
+    let hw = hw::detect();
+    let g = game::locate(gd).ok();
+    let report = match what {
+        ShareCmd::Bench { log } => {
+            let log = match log {
+                Some(l) => l,
+                None => mangohud::list_logs(&mangohud::log_dir())
+                    .into_iter()
+                    .next()
+                    .map(|l| l.path)
+                    .with_context(|| format!("no benchmark captures in {}", mangohud::log_dir().display()))?,
+            };
+            let tuning = arktimizer_core::tuning::Tuning::builtin(&c.cat)?;
+            let gpu = hw.primary_gpu();
+            let preset_hw = Hw { vram_mib: gpu.map(|g| g.vram_mib), nvidia: gpu.is_some_and(|g| g.vendor == "NVIDIA") };
+            share::benchmark(&share::BenchInput {
+                log: &log,
+                cat: &c.cat,
+                presets: &c.presets,
+                tuning: &tuning,
+                preset_hw,
+                hw: &hw,
+                game: g.as_ref(),
+            })?
+        }
+        ShareCmd::Preset { name } => {
+            let (mine, _) = arktimizer_core::userpreset::list(&c.cat);
+            let u = mine.iter().find(|u| u.name.eq_ignore_ascii_case(&name)).with_context(|| {
+                let names: Vec<&str> = mine.iter().map(|u| u.name.as_str()).collect();
+                format!("no saved preset named \"{name}\" (yours: {})", if names.is_empty() { "none".into() } else { names.join(", ") })
+            })?;
+            share::preset(u, &hw, g.as_ref())?
+        }
+        ShareCmd::Bug => share::bug(&hw, g.as_ref()),
+    };
+    let w = report.write()?;
+    println!("Report folder: {}", w.folder.display());
+    for (_, name) in &report.files {
+        println!("  attach: {name}");
+    }
+    if !w.left_out.is_empty() {
+        println!("Too long for the link (paste from report.md): {}", w.left_out.join(", "));
+    }
+    if print {
+        println!("\n{}", w.url);
+    } else {
+        let _ = util::open(w.folder.as_os_str());
+        util::open_url(&w.url).context("opening the browser (run again with --print to get the link)")?;
+        println!("Opened the issue form in your browser. Check it, drag the files above into it, then press Submit.");
     }
     Ok(())
 }

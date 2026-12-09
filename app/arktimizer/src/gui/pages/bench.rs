@@ -177,7 +177,9 @@ fn detail<'a>(app: &'a App, sel: &'a LogRow, base: Option<&'a LogRow>) -> Elemen
                 .spacing(2),
                 space::horizontal(),
                 legend,
+                btn("Share this run", Some(Message::Share(crate::gui::ShareWhat::Bench(sel.path.clone()))), secondary),
             ]
+            .spacing(12)
             .align_y(Alignment::Center),
             stats,
             canvas(FrameChart { frames: sel.frametimes.clone(), base: base.filter(|b| b.path != sel.path).map(|b| b.frametimes.clone()) })

@@ -163,6 +163,7 @@ fn yours(app: &App) -> Element<'_, Message> {
                     .spacing(2)
                     .width(Length::Fill),
                     btn("Load and review", Some(Message::LoadUserPreset(u.path.clone())), secondary),
+                    btn("Share", Some(Message::Share(crate::gui::ShareWhat::Preset(u.path.clone()))), ghost),
                     btn("Delete", Some(Message::DeleteUserPreset(u.path.clone())), ghost),
                 ]
                 .spacing(10)

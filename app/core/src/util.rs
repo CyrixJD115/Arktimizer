@@ -86,6 +86,15 @@ pub fn open(target: &std::ffi::OsStr) -> std::io::Result<std::process::Child> {
     }
 }
 
+/// Open a web link in the default browser. On Windows `explorer <url>` can cut long links, so this uses the URL protocol handler.
+pub fn open_url(url: &str) -> std::io::Result<std::process::Child> {
+    if cfg!(windows) {
+        std::process::Command::new("rundll32").arg("url.dll,FileProtocolHandler").arg(url).spawn()
+    } else {
+        std::process::Command::new("xdg-open").arg(url).spawn()
+    }
+}
+
 /// Where Arktimizer keeps its own state (applied-profile record, Engine.ini backups).
 /// Never inside the repository: backups contain the user's full Engine.ini.
 /// The state folder's name before the project was renamed to Arktimizer.

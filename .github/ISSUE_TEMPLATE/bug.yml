@@ -1,0 +1,40 @@
+name: Report a problem
+description: Something broke or looks wrong. Easiest from the app (sidebar > "Report a problem"), which fills in your system.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Presets\n2. Pick Low+, Review & apply\n3. ..."
+  - type: textarea
+    id: system
+    attributes:
+      label: System
+      description: Filled in by Arktimizer's "Report a problem" (or run `arktimizer share bug --print`).
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build
+      options:
+        - Linux AppImage
+        - Windows exe (experimental)
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or screenshots
+      description: Terminal output (start Arktimizer from a terminal to see it) or screenshots. Remove server names and passwords.
+      render: text

@@ -62,6 +62,10 @@ pub fn sidebar(app: &App) -> Element<'_, Message> {
             items,
             space::vertical(),
             container(applied).padding(12).width(Length::Fill).style(well),
+            button(text("Report a problem").size(12))
+                .style(style::ghost)
+                .padding([4, 8])
+                .on_press(Message::Share(crate::gui::ShareWhat::Bug)),
             text(format!("v{} · unofficial fan tool, not affiliated with Studio Wildcard", env!("CARGO_PKG_VERSION"))).size(11).color(FAINT),
         ]
         .spacing(8)

@@ -200,8 +200,17 @@ pub enum Message {
     // history
     Restore(PathBuf),
     Reload,
+    /// Write a report folder and open a pre-filled GitHub issue (nothing is sent until the player submits it).
+    Share(ShareWhat),
     // dev
     Shot(window::Screenshot),
+}
+
+#[derive(Debug, Clone)]
+pub enum ShareWhat {
+    Bench(PathBuf),
+    Preset(PathBuf),
+    Bug,
 }
 
 pub struct Options {
@@ -706,6 +715,44 @@ impl App {
         self.current.get(k).cloned()
     }
 
+    fn share(&mut self, what: ShareWhat) {
+        use arktimizer_core::share;
+        let report = match what {
+            ShareWhat::Bench(log) => share::benchmark(&share::BenchInput {
+                log: &log,
+                cat: &self.cat,
+                presets: &self.presets,
+                tuning: &self.tuning,
+                preset_hw: self.preset_hw,
+                hw: &self.hw,
+                game: self.game.as_ref(),
+            }),
+            ShareWhat::Preset(path) => match self.user_presets.iter().find(|u| u.path == path) {
+                Some(u) => share::preset(u, &self.hw, self.game.as_ref()),
+                None => Err(anyhow::anyhow!("that preset is gone; refresh the Presets page")),
+            },
+            ShareWhat::Bug => Ok(share::bug(&self.hw, self.game.as_ref())),
+        };
+        let written = report.and_then(|r| Ok((r.write()?, r.files.len())));
+        match written {
+            Ok((w, files)) => {
+                let _ = arktimizer_core::util::open(w.folder.as_os_str());
+                let attach = if files > 0 { " Drag the files from the folder that opened into the form," } else { "" };
+                match arktimizer_core::util::open_url(&w.url) {
+                    Ok(_) => self.toast(
+                        format!("GitHub's form opened in your browser with the report filled in.{attach} check it, then press Submit. Nothing is sent before that."),
+                        ToastKind::Ok,
+                    ),
+                    Err(e) => self.toast(
+                        format!("Could not open the browser ({e}). The link is in open-this-link.txt in {}", w.folder.display()),
+                        ToastKind::Error,
+                    ),
+                }
+            }
+            Err(e) => self.toast(format!("Could not prepare the report: {e:#}"), ToastKind::Error),
+        }
+    }
+
     pub fn toast(&mut self, msg: impl Into<String>, kind: ToastKind) {
         self.toast = Some((msg.into(), kind, Instant::now()));
     }
@@ -1161,6 +1208,7 @@ impl App {
                 self.tune_autolaunch = on;
                 self.save_prefs(false);
             }
+            Message::Share(what) => self.share(what),
             Message::Open(p) => {
                 let _ = std::fs::create_dir_all(&p);
                 if let Err(e) = arktimizer_core::util::open(p.as_os_str()) {

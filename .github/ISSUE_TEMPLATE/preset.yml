@@ -1,0 +1,37 @@
+name: Share a preset
+description: A preset you saved in Arktimizer. Easiest from the app (Presets > "Share"), which fills this in.
+title: "[Preset] "
+labels: [preset]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good presets can become built-in ones or the starting point for a GPU class, with credit to you.
+
+        **From the app:** Presets page > Your presets > **Share**. **By hand:** `arktimizer share preset "<name>"`.
+        Preset files hold only graphics settings: Arktimizer refuses to load anything else from them.
+  - type: textarea
+    id: preset
+    attributes:
+      label: Preset file
+      description: The preset's TOML (also attached as a file if it is long).
+      render: toml
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: About the preset
+      description: What it is for, and what you changed from the preset it started from.
+  - type: textarea
+    id: system
+    attributes:
+      label: Made on
+      description: The machine you made and tested it on.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: How it runs
+      description: Fps you see with it, ideally a benchmark (Benchmark page > "Share this run" makes a separate issue you can link).

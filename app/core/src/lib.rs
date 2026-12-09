@@ -5,6 +5,7 @@
 //! - `plan`: apply/revert Arktimizer's overrides across Engine.ini and GameUserSettings.ini as one transaction
 //! - `hw`, `gpu_db`: hardware detection and the starting recommendation
 //! - `bench`, `mangohud`, `autotune`: measurement and the benchmark-driven tuner
+//! - `share`: reports for the project's GitHub issues (benchmarks, presets, problems), never sent by Arktimizer itself
 //! - `steam`, `game`, `cvars`, `ini`, `profile`, `util`: plumbing
 
 pub mod autotune;
@@ -23,6 +24,7 @@ pub mod plan;
 pub mod prefs;
 pub mod preset;
 pub mod profile;
+pub mod share;
 pub mod steam;
 pub mod tuning;
 pub mod userpreset;

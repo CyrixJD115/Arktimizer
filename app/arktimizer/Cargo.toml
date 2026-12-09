@@ -8,6 +8,8 @@ publish.workspace = true
 repository.workspace = true
 homepage.workspace = true
 
+build = "build.rs"
+
 [[bin]]
 name = "arktimizer"
 path = "src/main.rs"
@@ -19,3 +21,6 @@ clap = { version = "4.6", features = ["derive"] }
 iced = { version = "0.14", features = ["tokio", "image", "canvas", "advanced"] }
 png = "0.18"
 libc = "0.2"
+
+[build-dependencies]
+winresource = "0.1"

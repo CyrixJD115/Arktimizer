@@ -49,3 +49,6 @@ Thumbs.db
 
 # --- Raw benchmark logs are local working data (summaries go into result records) ---
 benchmarks/RESULTS/raw/
+
+# --- Release builds (app/packaging/make-appimage.sh) ---
+dist/

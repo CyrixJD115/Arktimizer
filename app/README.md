@@ -27,6 +27,9 @@ app/target/release/arktimizer          # opens the GUI
 | Auto-Tune | Set an FPS target (frame-generation aware), a 1% low ratio and a VRAM limit. Arktimizer searches the presets, then fine-tunes areas and tweaks, re-captures launches that look broken, and keeps the best-looking settings that hold the goal. |
 | Backups & history | What Arktimizer changed and the value it replaced; revert everything or restore any backup |
 
+**Sharing:** "Share this run" (Benchmark), "Share" on a saved preset (Presets) and "Report a problem" (sidebar) write a report folder
+and open a pre-filled GitHub issue; nothing is sent until the player submits it. See CONTRIBUTING.md.
+
 ## Command line
 
 ```sh
@@ -43,6 +46,9 @@ arktimizer unset <key> | status | revert
 arktimizer bench setup|log|summary|compare
 arktimizer cvars verify|list [filter]
 arktimizer gui --page editor --category atmosphere   # open on a page
+arktimizer share bench [capture.csv]   # share a benchmark run (default: the newest) as a pre-filled GitHub issue
+arktimizer share preset "My preset"    # share one of your saved presets
+arktimizer share bug [--print]         # report a problem with your system filled in; --print gives the link instead
 ```
 
 ## Safety
@@ -59,9 +65,11 @@ arktimizer gui --page editor --category atmosphere   # open on a page
 | Path | Contents |
 |---|---|
 | `core/data/*.toml` | The catalog (`engine`, `gus`, `launch`, `env`), presets and VRAM caps, the GPU score table |
-| `core/src/` | Catalog, presets, the plan/apply/revert transaction, ini parser, Steam VDF and launch line, MangoHud, GPU table and recommendation, Auto-Tune state machine |
-| `fo/src/gui/` | iced app: `mod.rs` (state and update), `style.rs`, `widgets.rs`, `chart.rs`, `pages/` |
-| `fo/src/cli.rs` | Command line |
+| `core/src/` | Catalog, presets, the plan/apply/revert transaction, ini parser, Steam VDF and launch line, MangoHud, GPU table and recommendation, Auto-Tune state machine, `share.rs` (reports for GitHub issues) |
+| `arktimizer/src/gui/` | iced app: `mod.rs` (state and update), `style.rs`, `widgets.rs`, `chart.rs`, `pages/` |
+| `arktimizer/src/cli.rs` | Command line |
+| `arktimizer/build.rs` | Windows only: embeds the icon and version details into the exe |
+| `packaging/` | Desktop entry, Windows icon, `make-appimage.sh`, the READMEs shipped in release zips |
 
 Install for your user with a menu entry and icon:
 
@@ -71,4 +79,6 @@ install -Dm644 assets/arktimizer-icon-256.png ~/.local/share/icons/hicolor/256x2
 install -Dm644 app/packaging/arktimizer.desktop ~/.local/share/applications/arktimizer.desktop
 ```
 
-`cargo test` runs 41 tests. Those that need a local ASA install check every catalog cvar, menu key and launch argument against `ArkAscended.exe`.
+Release builds (AppImage, Windows exe) come from CI: `packaging/make-appimage.sh` builds the AppImage locally, see docs/RELEASING.md.
+
+`cargo test` runs 46 tests. Those that need a local ASA install check every catalog cvar, menu key and launch argument against `ArkAscended.exe`.

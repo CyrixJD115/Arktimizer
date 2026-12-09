@@ -25,12 +25,22 @@ It runs only while the game is closed, shows every change for review before writ
 Formerly called *Fidelity Optimizer (FO)*; older planning documents use that name.
 
 ## Get started
+**Download** from [GitHub Releases](https://github.com/CyrixJD115/Arktimizer/releases/latest) or Nexus Mods:
+
+| | File | |
+|---|---|---|
+| **Linux** (supported) | `Arktimizer-<version>-x86_64.AppImage` | Any desktop distro and Steam Deck. Make it executable (`chmod +x`, or Properties > "Allow executing"), then run it. |
+| Windows (**experimental**) | `Arktimizer-<version>-windows-x64-EXPERIMENTAL.exe` | Portable. Builds and starts, but not yet tested against ARK on real Windows. No MangoHud benchmarks or Linux frame-generation layers. |
+
+Benchmarks need MangoHud. Arktimizer writes settings only while the game is closed. Add `--help` for the command line.
+
+**Build from source** (Rust, stable):
 ```sh
 cargo build --release --manifest-path app/Cargo.toml
 app/target/release/arktimizer          # GUI
 app/target/release/arktimizer --help   # the same features from the command line
 ```
-Requirements: Linux with Steam and Proton (Windows builds compile but are untested), MangoHud for benchmarks. See [app/README.md](app/README.md).
+See [app/README.md](app/README.md) for the pages, the command line and installing a menu entry.
 
 Research behind it: [SETTINGS_CATALOG](research/SETTINGS_CATALOG.md), [LINUX_PROTON](research/LINUX_PROTON.md), [FRAME_GENERATION](research/FRAME_GENERATION.md),
 [HARDWARE_AND_PRESETS](research/HARDWARE_AND_PRESETS.md).
@@ -47,6 +57,7 @@ Research behind it: [SETTINGS_CATALOG](research/SETTINGS_CATALOG.md), [LINUX_PRO
 | `planning/` | Tasks and experiments, risks, milestones, decisions |
 | `app/` | **Arktimizer** (Rust + iced, GUI first): `core/` (settings catalog, presets, fine-tuner, benchmarks, Auto-Tune, frame generation) and `arktimizer/` (GUI and CLI) |
 | `assets/` | Logo and banner |
+| `.github/` | CI and the release pipeline (GitHub release, then Nexus Mods), issue forms for shared benchmarks, presets and bugs |
 | `tools/fo/` | The earlier CLI tool, superseded by `app/` (D-015) |
 | `profiles/` | Profiles (`provisional` until benchmarked) |
 | `tools/` | cvar candidate list; `bench/` MangoHud config (plus the original shell/Python scripts the app replaces) |
@@ -57,7 +68,9 @@ replace vanilla textures or meshes or ship native code. The research is in [docs
 the settings tool grew out of it.
 
 ## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md). Benchmark data from other GPUs is the most valuable contribution (planning/RISKS.md R-16).
+The most valuable help is **data from GPUs other than the developer's**, and it takes two clicks: Benchmark page > **Share this run**,
+or Presets > **Share**, or **Report a problem** in the sidebar. Arktimizer fills in a GitHub issue for you to read and submit; it never
+sends anything by itself. Details, privacy and code contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 [GNU GPL v3](LICENSE). ARK: Survival Ascended and its assets belong to Studio Wildcard, and no game content is included here.

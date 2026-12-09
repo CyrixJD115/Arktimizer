@@ -102,3 +102,21 @@ crates `arktimizer` and `arktimizer-core`, state folder `~/.local/state/arktimiz
 left behind for launch options already pasted into Steam). The owner created the repository under **GPL-3.0**, which replaces the
 proposed MIT license (D-007). The README and the app say it is an unofficial fan project, not affiliated with Studio Wildcard, and
 use no official logos or art.
+
+### D-017 · 2026-12-08 · accepted (owner: "built on GitHub, published on GitHub, then released on Nexus Mods"; Windows experimental, Linux first)
+**Releases are built and published by CI from a version tag.** `tools/release.py prepare X.Y.Z` bumps `app/Cargo.toml`, `Cargo.lock`
+and turns the Unreleased CHANGELOG sections into `## [X.Y.Z]`; pushing tag `vX.Y.Z` runs `.github/workflows/release.yml`: tests, a Linux
+AppImage built on the oldest supported Ubuntu (the binary links only glibc), a portable Windows exe, a GitHub release with the
+CHANGELOG notes, then new versions of the two existing Nexus Mods files through the Nexus upload API (previous versions archived).
+**Linux is the supported build** (Nexus main file, sets the mod's version). **Windows is experimental** (Nexus optional file, "EXPERIMENTAL"
+in every name and description) until someone tests it against ARK on real Windows. Pre-releases (`X.Y.Z-beta.N`) skip Nexus.
+Details: docs/RELEASING.md.
+
+### D-018 · 2026-12-08 · accepted (owner chose in-app Share + GitHub issue forms over a hosted upload endpoint)
+**Players share benchmarks, presets and problems through GitHub issues, started from the app; Arktimizer itself sends nothing.**
+"Share this run" (Benchmark), "Share" (Presets), "Report a problem" (sidebar) and `arktimizer share bench|preset|bug` write a folder
+(`<state>/share/<time>-<kind>/`: `report.md`, the files to attach, the link) and open a pre-filled issue form (`.github/ISSUE_TEMPLATE/`);
+the player reads it, attaches the files and submits. No server to run or pay for, no keys in the app, no spam endpoint, and the player
+sees every byte before it is public. The report holds the version, OS, hardware, game build and, for benchmarks, the results and the
+graphics settings measured; the home folder is replaced with `~` in everything written (a capture's details include the lsfg-vk DLL
+path). Rejected: a hosted endpoint (cost, abuse handling, and data leaving the machine without the player seeing it).

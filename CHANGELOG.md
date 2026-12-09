@@ -3,6 +3,21 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.x` = pre-release.
 
 
+## Unreleased: releases on GitHub and Nexus Mods, sharing from the app (2026-12-08)
+
+- **Releases build and publish themselves.** `tools/release.py prepare X.Y.Z --commit` bumps the version and dates this file; pushing
+  the tag builds a Linux AppImage and a Windows exe, publishes the GitHub release with these notes, then uploads both to Nexus Mods
+  as new versions of the existing files (`.github/workflows/release.yml`, docs/RELEASING.md). CI checks every push and pull request.
+- **Linux AppImage** (`app/packaging/make-appimage.sh`): one file for any desktop distro and Steam Deck, built on Ubuntu 22.04 so
+  older systems run it too; AppImageUpdate can fetch new releases (`.zsync`).
+- **Windows build: experimental.** No more console window behind the GUI (started from a terminal, the command line still prints
+  there), and the exe carries the icon. Untested against ARK on real Windows; Nexus lists it as an optional file.
+- **Share from the app:** "Share this run" on the Benchmark page, "Share" on your saved presets and "Report a problem" in the
+  sidebar (and `arktimizer share bench|preset|bug`) write a report folder and open a pre-filled GitHub issue. Nothing is sent until
+  you submit it. Reports replace your home folder with `~` (a capture's details include the lsfg-vk DLL path, which holds the user
+  name). Issue forms: `.github/ISSUE_TEMPLATE/`.
+- CONTRIBUTING.md rewritten around these: what helps most, what a report contains and never contains, what happens to submissions.
+
 ## Unreleased: renamed to Arktimizer (2026-12-05)
 
 - **New name: Arktimizer** (formerly Fidelity Optimizer, "FO"). Repository: https://github.com/CyrixJD115/Arktimizer.

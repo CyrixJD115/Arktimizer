@@ -12,7 +12,7 @@ measurement on real hardware. The developer has one laptop (RTX 3050, 4 GB). **Y
 | **A problem** | Sidebar > **Report a problem** | `arktimizer share bug` | A bug report with your system details already filled in |
 
 You need a free GitHub account to submit. No account? Open `report.md` from the folder Arktimizer makes and paste it into the
-**Posts** or **Bugs** tab on the Nexus Mods page; the developer copies it over.
+**Posts** or **Bugs** tab on the [Nexus Mods page](https://www.nexusmods.com/asksurvivalevolved/mods/24); the developer copies it over.
 
 ### How Share works
 

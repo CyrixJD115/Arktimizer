@@ -28,7 +28,7 @@ git push origin HEAD v0.3.0                 # this publishes: watch it under Act
 | Changelog entry | yes, from the CHANGELOG (one line per section) | no (one entry per version) |
 | Mod manager download | off: it is an app, not files for the game folder | off |
 
-The mod's unique ID is `25048249270296`. All IDs are at the top of `.github/workflows/release.yml`, from the mod page's Files tab >
+Mod page: https://www.nexusmods.com/asksurvivalevolved/mods/24 (Nexus files ARK: Survival Ascended, game 5832, under the domain `asksurvivalevolved`). The mod's unique ID is `25048249270296`. All IDs are at the top of `.github/workflows/release.yml`, from the mod page's Files tab >
 a file > **Advanced** (the "API" block). They are not secrets.
 
 Display names must be plain ASCII (Nexus rejected an em dash in a sibling project) and descriptions at most 255 characters.

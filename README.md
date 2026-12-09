@@ -25,7 +25,7 @@ It runs only while the game is closed, shows every change for review before writ
 Formerly called *Fidelity Optimizer (FO)*; older planning documents use that name.
 
 ## Get started
-**Download** from [GitHub Releases](https://github.com/CyrixJD115/Arktimizer/releases/latest) or Nexus Mods:
+**Download** from [GitHub Releases](https://github.com/CyrixJD115/Arktimizer/releases/latest) or [Nexus Mods](https://www.nexusmods.com/asksurvivalevolved/mods/24):
 
 | | File | |
 |---|---|---|

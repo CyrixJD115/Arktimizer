@@ -37,6 +37,8 @@ env:
   NEXUS_MOD_ID: "25048249270296"
   NEXUS_FILE_ID_LINUX: "8554920"
   NEXUS_FILE_ID_WINDOWS: "8554917"
+  # Nexus files ARK: Survival Ascended (game 5832) under the domain "asksurvivalevolved"; that is not a typo.
+  NEXUS_URL: https://www.nexusmods.com/asksurvivalevolved/mods/24
 
 jobs:
   check:
@@ -176,7 +178,7 @@ jobs:
             echo "| **Linux** (supported) | [\`$APPIMAGE\`](https://github.com/$GH_REPO/releases/download/$TAG/$APPIMAGE) | Any desktop distro and Steam Deck. \`chmod +x\` it, then run it. |"
             echo "| Windows (**experimental**) | [\`$EXE\`](https://github.com/$GH_REPO/releases/download/$TAG/$EXE) | Portable, nothing to install. Not yet tested against ARK on real Windows: please report what you find. |"
             echo
-            echo "Also on Nexus Mods (same files, zipped). Checksums: \`SHA256SUMS.txt\`."
+            echo "Also on [Nexus Mods]($NEXUS_URL) (same files, zipped). Checksums: \`SHA256SUMS.txt\`."
             echo
             echo "Share benchmarks, presets or problems from inside the app (Benchmark → *Share this run*, Presets → *Share*, sidebar → *Report a problem*): it opens a pre-filled issue here and sends nothing until you submit it."
             echo

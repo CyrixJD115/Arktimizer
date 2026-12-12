@@ -22,6 +22,7 @@ use arktimizer_core::hw::{self, Hardware};
 use arktimizer_core::plan::{self, Applied, Change, Key, Plan};
 use arktimizer_core::preset::{Hw, Presets};
 use arktimizer_core::steam::{self, LaunchLine};
+use arktimizer_core::fglayers::{self, Tool};
 use arktimizer_core::{cvars, mangohud, util};
 
 use style::*;
@@ -117,6 +118,14 @@ pub enum Source {
     Menu,
 }
 
+/// Progress of an OpenFG / FrameFlux install or removal running in the background.
+#[derive(Debug, Clone)]
+pub enum ToolEvent {
+    Step(String),
+    /// Ok: what's installed now ("" after a removal).
+    Done(Result<String, String>),
+}
+
 #[derive(Debug, Clone)]
 pub enum Message {
     Nav(Page),
@@ -155,6 +164,10 @@ pub enum Message {
     FgApply,
     FgUseWrapper(bool),
     FgDetect,
+    /// Install (or update) / remove an open-source layer, and its progress.
+    FgToolInstall(Tool),
+    FgToolRemove(Tool),
+    FgToolEvent(Tool, ToolEvent),
     TuneDim(String, usize),
     TuneLoad,
     LoadPreset(String),
@@ -353,6 +366,9 @@ pub struct App {
     pub tune_autolaunch: bool,
     pub fg: arktimizer_core::framegen::Choice,
     pub fg_installed: arktimizer_core::framegen::Installed,
+    /// OpenFG / FrameFlux install state, and the install or removal running now with its latest step.
+    pub fg_layers: Vec<(Tool, fglayers::State)>,
+    pub fg_tool_busy: Option<(Tool, String)>,
 
     pub user_presets: Vec<arktimizer_core::userpreset::UserPreset>,
     pub user_preset_errors: Vec<String>,
@@ -630,6 +646,8 @@ impl App {
                 c
             },
             fg_installed: arktimizer_core::framegen::detect(),
+            fg_layers: Tool::ALL.into_iter().map(|t| (t, fglayers::state(t))).collect(),
+            fg_tool_busy: None,
             backups: Vec::new(),
             history: Vec::new(),
             toast: None,
@@ -780,6 +798,28 @@ impl App {
             Target::Gus(sec) => Some(Key::gus(sec, &s.key)),
             _ => None,
         }
+    }
+
+    /// Install (or update) or remove OpenFG / FrameFlux on a worker thread, reporting each step.
+    fn run_fg_tool(&mut self, t: Tool, remove: bool) -> Task<Message> {
+        if self.fg_tool_busy.is_some() {
+            return Task::none();
+        }
+        self.fg_tool_busy = Some((t, if remove { "Removing…".into() } else { "Starting…".into() }));
+        let (tx, rx) = iced::futures::channel::mpsc::unbounded();
+        std::thread::spawn(move || {
+            let r = if remove {
+                fglayers::uninstall(t).map(|_| String::new())
+            } else {
+                let step = tx.clone();
+                fglayers::install(t, "Arktimizer", &mut |s| {
+                    let _ = step.unbounded_send(ToolEvent::Step(s.to_string()));
+                })
+                .map(|r| r.version)
+            };
+            let _ = tx.unbounded_send(ToolEvent::Done(r.map_err(|e| format!("{e:#}"))));
+        });
+        Task::run(rx, move |ev| Message::FgToolEvent(t, ev))
     }
 
     fn start_scan(&mut self) -> Task<Message> {
@@ -1063,11 +1103,25 @@ impl App {
             }
             Message::FgDetect => {
                 self.fg_installed = arktimizer_core::framegen::detect();
+                self.fg_layers = Tool::ALL.into_iter().map(|t| (t, fglayers::state(t))).collect();
                 if let Some(hz) = arktimizer_core::framegen::detect_refresh() {
                     self.fg.refresh = hz;
                     self.save_prefs(false);
                 }
                 self.steam_options = steam::launch_options();
+            }
+            Message::FgToolInstall(t) => return self.run_fg_tool(t, false),
+            Message::FgToolRemove(t) => return self.run_fg_tool(t, true),
+            Message::FgToolEvent(t, ToolEvent::Step(s)) => self.fg_tool_busy = Some((t, s)),
+            Message::FgToolEvent(t, ToolEvent::Done(r)) => {
+                self.fg_tool_busy = None;
+                self.fg_layers = Tool::ALL.into_iter().map(|t| (t, fglayers::state(t))).collect();
+                self.fg_installed = arktimizer_core::framegen::detect();
+                match r {
+                    Ok(v) if v.is_empty() => self.toast(format!("{t} removed."), ToastKind::Ok),
+                    Ok(v) => self.toast(format!("{t} {v} is installed. Pick it under Method."), ToastKind::Ok),
+                    Err(e) => self.toast(format!("{t}: {e}"), ToastKind::Error),
+                }
             }
             Message::FgUseWrapper(on) => {
                 let w = arktimizer_core::framegen::wrapper_path().display().to_string();

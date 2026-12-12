@@ -3,6 +3,18 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: `0.x` = pre-release.
 
 
+## [Unreleased]
+
+### one-click install of OpenFG and FrameFlux (2026-12-11)
+
+- **Frame generation (Linux):** a new "Open-source layers" box under Method installs, updates and removes **OpenFG** and
+  **FrameFlux** for your user, no password, in `~/.local/share/fg-layers/`. FrameFlux is the prebuilt layer for your CPU from
+  its latest GitHub release, checked against GitHub's SHA-256; OpenFG publishes no binaries, so its newest `main` commit is
+  built with CMake (Arktimizer names any missing build tools and the command that installs them). A copy installed some
+  other way is detected and left alone. Steamtimizer uses the same folder and code (`core/src/fglayers.rs`), so a layer
+  installed by one is seen by the other.
+- `arktimizer layers list`, `arktimizer layers install openfg|frameflux` (also updates), `arktimizer layers remove …`.
+
 ## [0.3.0] - 2026-12-08
 
 ### cleaner pages, Share up front, honest VRAM needs (2026-12-08)

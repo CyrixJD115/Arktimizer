@@ -3,12 +3,52 @@
 use iced::widget::{button, column, container, row, slider, space, text, toggler};
 use iced::{Alignment, Element, Length};
 
+use arktimizer_core::fglayers::{self, State, Tool};
 use arktimizer_core::framegen::{self as fg, METHODS, Method};
 use arktimizer_core::plan::Key;
 
 use crate::gui::style::*;
 use crate::gui::widgets::{card, chip_small, section};
 use crate::gui::{App, Message, btn};
+
+/// OpenFG and FrameFlux: installed or not, with one-click install, update and remove.
+fn open_layers(app: &App) -> Element<'_, Message> {
+    let mut c = column![
+        text("Open-source layers").size(14).font(BOLD),
+        text("Free frame generation without Lossless Scaling. Installed for your user only (no password) in ~/.local/share/fg-layers; \
+              Steamtimizer uses the same copies.")
+            .size(12)
+            .color(MUTED),
+    ]
+    .spacing(8);
+    for t in Tool::ALL {
+        let st = app.fg_layers.iter().find(|(x, _)| *x == t).map(|(_, s)| s.clone()).unwrap_or(State::Missing);
+        let busy = app.fg_tool_busy.is_some();
+        let mut r = row![text(t.name()).size(13).font(BOLD).width(80), chip_small(st.describe(), if st.installed() { GREEN } else { FAINT }), space::horizontal()]
+            .spacing(8)
+            .align_y(Alignment::Center);
+        match (&app.fg_tool_busy, &st) {
+            (Some((x, step)), _) if *x == t => r = r.push(text(format!("⏳ {step}")).size(12).color(ACCENT)),
+            (_, State::Missing) => r = r.push(btn(format!("Install {t}"), (!busy).then_some(Message::FgToolInstall(t)), primary)),
+            (_, State::Managed(_)) => {
+                r = r.push(btn("Update", (!busy).then_some(Message::FgToolInstall(t)), secondary));
+                r = r.push(btn("Remove", (!busy).then_some(Message::FgToolRemove(t)), ghost));
+            }
+            (_, State::External(_)) => {}
+        }
+        c = c.push(r);
+        if !st.installed() && app.fg_tool_busy.as_ref().is_none_or(|(x, _)| *x != t) {
+            c = c.push(text(t.how()).size(11).color(FAINT));
+        }
+        if t == Tool::OpenFg && !st.installed() {
+            let missing = fglayers::build_tools_missing();
+            if !missing.is_empty() {
+                c = c.push(text(format!("Needs build tools: {}. {}", missing.join(", "), fglayers::build_tools_hint())).size(11).color(AMBER));
+            }
+        }
+    }
+    container(c).padding([10, 14]).width(Length::Fill).style(well).into()
+}
 
 /// The frame generation in effect now: the game's files plus Steam's launch options (and Arktimizer's wrapper if Steam runs it).
 pub fn now(app: &App) -> (Method, u32) {
@@ -133,6 +173,10 @@ pub fn view(app: &App) -> Element<'_, Message> {
         }
         let b = button(container(body).width(Length::Fill)).padding([10, 14]).width(Length::Fill).style(list_item(selected));
         methods = methods.push(if avail { b.on_press(Message::FgMethod(i.method)) } else { b });
+    }
+
+    if !cfg!(windows) {
+        methods = methods.push(open_layers(app));
     }
 
     // ---- multiplier and planner

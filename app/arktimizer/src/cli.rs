@@ -92,6 +92,9 @@ pub enum Cmd {
     /// Console-variable names in the game binary
     #[command(subcommand)]
     Cvars(CvarsCmd),
+    /// The open-source frame-generation layers (OpenFG, FrameFlux): show, install or update, remove
+    #[command(subcommand)]
+    Layers(LayersCmd),
     /// Send a benchmark, preset or problem to the project: writes a report folder and opens a pre-filled GitHub issue.
     /// Nothing is sent until you press Submit on GitHub.
     Share {
@@ -111,6 +114,16 @@ pub enum ShareCmd {
     Preset { name: String },
     /// A problem report with your system details filled in
     Bug,
+}
+
+#[derive(Subcommand)]
+pub enum LayersCmd {
+    /// Show whether OpenFG and FrameFlux are installed
+    List,
+    /// Install a layer for your user, or update it: openfg (built from source) or frameflux (prebuilt)
+    Install { layer: String },
+    /// Remove a layer installed by Arktimizer or Steamtimizer
+    Remove { layer: String },
 }
 
 #[derive(Subcommand)]
@@ -197,6 +210,37 @@ pub enum CvarsCmd {
     List { filter: Option<String> },
 }
 
+fn layers_cmd(c: LayersCmd) -> Result<()> {
+    use arktimizer_core::fglayers::{self, Tool};
+    let tool = |s: &str| Tool::parse(s).ok_or_else(|| anyhow::anyhow!("unknown layer \"{s}\"; one of: openfg, frameflux"));
+    match c {
+        LayersCmd::List => {
+            for t in Tool::ALL {
+                println!("{t} ({}, {})", t.license(), t.url());
+                println!("  {}", fglayers::state(t).describe());
+                if !fglayers::state(t).installed() {
+                    println!("  install: arktimizer layers install {}  ({})", t.id(), t.how());
+                }
+            }
+        }
+        LayersCmd::Install { layer } => {
+            let t = tool(&layer)?;
+            let r = fglayers::install(t, "Arktimizer", &mut |s| println!("{s}…"))?;
+            println!("{t} {} installed: {}", r.version, r.library.display());
+        }
+        LayersCmd::Remove { layer } => {
+            let t = tool(&layer)?;
+            if !fglayers::state(t).installed() {
+                println!("{t} isn't installed.");
+                return Ok(());
+            }
+            fglayers::uninstall(t)?;
+            println!("{t} removed.");
+        }
+    }
+    Ok(())
+}
+
 struct Ctx {
     cat: Catalog,
     presets: Presets,
@@ -221,6 +265,7 @@ pub fn run(cmd: Cmd, gd: Option<&Path>) -> Result<()> {
         Cmd::Set { key, value } => set(gd, &key, Some(&value)),
         Cmd::Unset { key } => set(gd, &key, None),
         Cmd::Status => status(gd),
+        Cmd::Layers(c) => layers_cmd(c),
         Cmd::Revert => {
             let g = game::locate(gd)?;
             let c = ctx()?;

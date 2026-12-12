@@ -6,6 +6,7 @@
 //! - `hw`, `gpu_db`: hardware detection and the starting recommendation
 //! - `bench`, `mangohud`, `autotune`: measurement and the benchmark-driven tuner
 //! - `share`: reports for the project's GitHub issues (benchmarks, presets, problems), never sent by Arktimizer itself
+//! - `framegen`, `fglayers`: frame generation, and one-click install of the open-source layers (OpenFG, FrameFlux)
 //! - `steam`, `game`, `cvars`, `ini`, `profile`, `util`: plumbing
 
 pub mod autotune;
@@ -18,6 +19,7 @@ pub mod gpu_db;
 pub mod hw;
 pub mod ini;
 pub mod mangohud;
+pub mod fglayers;
 pub mod framegen;
 pub mod measured;
 pub mod plan;

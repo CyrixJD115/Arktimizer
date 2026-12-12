@@ -97,7 +97,7 @@ pub const METHODS: &[MethodInfo] = &[
         in_game: false,
         what: "Free, MIT-licensed Vulkan layer using AMD's FidelityFX optical flow; no Lossless Scaling needed. Preview release, \
                tested by its author on AMD RDNA3; NVIDIA is expected to work but unconfirmed.",
-        needs: "OpenFG built and installed (github.com/sky-is-green/openfg, scripts/install-local.sh).",
+        needs: "OpenFG, which Arktimizer can build and install for you (below), or from github.com/sky-is-green/openfg.",
     },
     MethodInfo {
         method: Method::FrameFlux,
@@ -106,7 +106,7 @@ pub const METHODS: &[MethodInfo] = &[
         max: 6,
         in_game: false,
         what: "Free, LGPL Vulkan presentation layer. Experimental: its README claims DX12 via vkd3d-proton but publishes no test results.",
-        needs: "FrameFlux installed (github.com/Project-BIG-official/FrameFlux).",
+        needs: "FrameFlux, which Arktimizer can download and install for you (below), or from github.com/Project-BIG-official/FrameFlux.",
     },
 ];
 
@@ -356,7 +356,13 @@ pub fn detect() -> Installed {
         let d = lib.join("steamapps/common/Lossless Scaling");
         ["lsfg-vk.dll", "Lossless.dll"].iter().map(|n| d.join(n)).find(|p| p.is_file())
     });
-    Installed { lsfg_layer: layer_present("lsfg"), lsfg_dll, openfg: layer_present("openfg"), frameflux: layer_present("frameflux") }
+    use crate::fglayers::{Tool, state};
+    Installed {
+        lsfg_layer: layer_present("lsfg"),
+        lsfg_dll,
+        openfg: state(Tool::OpenFg).installed(),
+        frameflux: state(Tool::FrameFlux).installed(),
+    }
 }
 
 impl Installed {

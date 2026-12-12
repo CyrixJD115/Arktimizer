@@ -14,6 +14,8 @@ homepage = "https://github.com/CyrixJD115/Arktimizer"
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
+serde_json = "1"
+sha2 = "0.10"
 
 [profile.release]
 lto = "thin"

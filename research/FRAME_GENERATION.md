@@ -39,6 +39,15 @@ any Vulkan game.
 | **OpenFG** (github.com/sky-is-green/openfg) | MIT | 2x, 3x, 4x | nothing proprietary (AMD FidelityFX optical flow, MIT) | v0.1.0-preview1; tested on AMD RDNA3; NVIDIA expected, unconfirmed |
 | **FrameFlux** (github.com/Project-BIG-official/FrameFlux) | LGPL-2.1 | 2x-6x | nothing proprietary | v2.1; claims vkd3d-proton DX12 support but publishes no test results |
 
+One-click install (2026-12-11, `core/src/fglayers.rs`, shared with Steamtimizer): FrameFlux's release ships
+`PB-FrameFlux-x86-64-v{2,3,4}.tar.gz` (layer `.so`, manifest, LICENSE) with GitHub SHA-256 digests; Arktimizer picks the CPU level,
+checks the digest, and writes the manifest with an absolute `library_path` (`enable_environment ENABLE_FRAMEFLUX=1`, as upstream's
+`install.sh`). OpenFG's only release (v0.1.0-preview1) has no assets, so the newest `main` commit is built (CMake + Ninja, glslc,
+glslangValidator, Python 3; about 40 s on 16 threads) into `~/.local/share/fg-layers/openfg/<commit>`; its manifest has no enable
+variable (the layer loads everywhere and stays inactive until `OPENFG_ENABLE=1` or `enabled = true`). Both sources confirm the
+variables below (OpenFG `src/config/config.cpp`: multiplier 2-4; FrameFlux `config/settings.cpp`: multiplier 2-6, profile
+`quality` or anything else for performance; it writes `frameflux.ini` in the working directory on first start).
+
 How Arktimizer enables each (the variables come from each project's own documentation):
 
 - lsfg-vk, config-free mode: `LSFGVK_ENV=1 LSFGVK_DLL_PATH=<lsfg-vk.dll> LSFGVK_MULTIPLIER=n LSFGVK_FLOW_SCALE=0.25-1.0

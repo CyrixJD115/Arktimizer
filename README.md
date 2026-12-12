@@ -14,7 +14,8 @@ Arktimizer edits ASA's graphics settings beyond what the in-game menu offers, an
 - **Settings editor** for 302 documented Engine.ini and menu settings, each with cost, VRAM and look ratings and its evidence, plus
   every console variable compiled into your copy of the game.
 - **Frame generation:** the game's own FSR or DLSS, or on Linux Lossless Scaling (lsfg-vk), OpenFG and FrameFlux, with a 1x–10x
-  multiplier and a launch wrapper so you paste one launch option once.
+  multiplier and a launch wrapper so you paste one launch option once. OpenFG and FrameFlux install in one click (or
+  `arktimizer layers install openfg|frameflux`).
 - **Benchmarks** with MangoHud: average, 1% and 0.1% lows, frame times, VRAM, and what each run measured (settings, frame generation,
   CPU, GPU, driver, temperatures, power).
 - **Auto-Tune:** picks a preset, fine-tunes it and re-captures broken launches until your frame-rate goal holds.
